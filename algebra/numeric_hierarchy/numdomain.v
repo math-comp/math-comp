@@ -1199,27 +1199,27 @@ HB.builders Context R & IntegralDomain_isLeReal R.
 
   Let le00 : 0 <= 0. Proof. by have:= le0_total 0; rewrite orbb. Qed.
 
-  Fact lt0_add x y : 0 < x -> 0 < y -> 0 < x + y.
+  Local Fact lt0_add x y : 0 < x -> 0 < y -> 0 < x + y.
   Proof.
   rewrite !lt_def => /andP [x_neq0 l0x] /andP [y_neq0 l0y]; rewrite le0_add //.
   rewrite andbT addr_eq0; apply: contraNneq x_neq0 => hxy.
   by rewrite [x](@le0_anti) // hxy -le0N opprK.
   Qed.
 
-  Fact eq0_norm x : `|x| = 0 -> x = 0.
+  Local Fact eq0_norm x : `|x| = 0 -> x = 0.
   Proof.
   case: (leN_total x) => /ge0_norm => [-> // | Dnx nx0].
   by rewrite -[x]opprK -Dnx normN nx0 oppr0.
   Qed.
 
-  Fact le_def x y : (x <= y) = (`|y - x| == y - x).
+  Local Fact le_def x y : (x <= y) = (`|y - x| == y - x).
   Proof.
   wlog ->: x y / x = 0 by move/(_ 0 (y - x)); rewrite subr0 sub_ge0 => ->.
   rewrite {x}subr0; apply/idP/eqP=> [/ge0_norm// | Dy].
   by have [//| ny_ge0] := leN_total y; rewrite -Dy -normN ge0_norm.
   Qed.
 
-  Fact normM : {morph norm : x y / x * y}.
+  Local Fact normM : {morph norm : x y / x * y}.
   Proof.
   move=> x y /=; wlog x_ge0 : x / 0 <= x.
     by move=> IHx; case: (leN_total x) => /IHx//; rewrite mulNr !normN.
@@ -1227,7 +1227,7 @@ HB.builders Context R & IntegralDomain_isLeReal R.
   by move=> IHy; case: (leN_total y) => /IHy//; rewrite mulrN !normN.
   Qed.
 
-  Fact le_normD x y : `|x + y| <= `|x| + `|y|.
+  Local Fact le_normD x y : `|x + y| <= `|x| + `|y|.
   Proof.
   wlog x_ge0 : x y / 0 <= x.
     by move=> IH; case: (leN_total x) => /IH// /(_ (- y)); rewrite -opprD !normN.
@@ -1238,7 +1238,7 @@ HB.builders Context R & IntegralDomain_isLeReal R.
   by rewrite -normN ge0_norm // opprK addrCA addrNK le0_add.
   Qed.
 
-  Fact le_total : total le.
+  Local Fact le_total : total le.
   Proof. by move=> x y; rewrite -sub_ge0 -opprB le0N orbC -sub_ge0 le0_total. Qed.
 
   HB.instance Definition _ := IntegralDomain_isNumRing.Build R
@@ -1270,19 +1270,19 @@ HB.builders Context R & IntegralDomain_isLtReal R.
   Local Notation "x <= y" := (le x y) : ring_scope.
   Local Notation "`| x |" := (norm x) : ring_scope.
 
-  Fact lt0N x : (- x < 0) = (0 < x).
+  Local Fact lt0N x : (- x < 0) = (0 < x).
   Proof. by rewrite -sub_gt0 add0r opprK. Qed.
 
-  Fact sub_ge0 x y : (0 <= y - x) = (x <= y).
+  Local Fact sub_ge0 x y : (0 <= y - x) = (x <= y).
   Proof. by rewrite !le_def eq_sym subr_eq0 eq_sym sub_gt0. Qed.
 
-  Fact le0_add x y : 0 <= x -> 0 <= y -> 0 <= x + y.
+  Local Fact le0_add x y : 0 <= x -> 0 <= y -> 0 <= x + y.
   Proof.
   rewrite !le_def => /predU1P [<-|x_gt0]; first by rewrite add0r.
   by case/predU1P=> [<-|y_gt0]; rewrite ?addr0 ?x_gt0 ?lt0_add // orbT.
   Qed.
 
-  Fact le0_mul x y : 0 <= x -> 0 <= y -> 0 <= x * y.
+  Local Fact le0_mul x y : 0 <= x -> 0 <= y -> 0 <= x * y.
   Proof.
   rewrite !le_def => /predU1P [<-|x_gt0]; first by rewrite mul0r eqxx.
   by case/predU1P=> [<-|y_gt0]; rewrite ?mulr0 ?eqxx ?lt0_mul // orbT.
@@ -1296,7 +1296,7 @@ HB.builders Context R & IntegralDomain_isLtReal R.
   by rewrite !le_def; case: (eqVneq x 0) => [->|]//=; apply: lt0_total.
   Qed.
 
-  Fact lt_def x y : (x < y) = (y != x) && (x <= y).
+  Local Fact lt_def x y : (x < y) = (y != x) && (x <= y).
   Proof.
   rewrite le_def; case: eqVneq => //= ->; rewrite -sub_gt0 subrr.
   by apply/negP => /[dup] + /lt0_ngt0 => ->.
