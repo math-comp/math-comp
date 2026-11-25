@@ -45,6 +45,19 @@ From mathcomp Require Import preorder porder lattice total_order.
 (*                      and displayed in display d                            *)
 (*    n.-tuplelexi T := n.-tuplelexi[seqlexi_display d] T                     *)
 (*                      where d is the display of T                           *)
+(*   T +lexi[ d ] T' := T + T'                                                *)
+(*                   == an alias for the sum type such that, if T and T' are  *)
+(*                      canonically ordered, then T +lexi[ d ] T' is          *)
+(*                      canonically ordered in lexicographic order:           *)
+(*                      (inl x <= inl y) = x <= y :> T,                       *)
+(*                      (inl x <= inr y) = true,                              *)
+(*                      (inr x <= inl y) = true, and                          *)
+(*                      (inr x <= inr y) = x <= y :> T',                      *)
+(*                      and displayed in display d                            *)
+(*           T +l T' := T +lexi[sum_display d d'] T'                          *)
+(*                      where d and d' are the displays of T and T',          *)
+(*                      respectively, and sumlexi_display adds an extra ^s to *)
+(*                      all notations                                         *)
 (*                                                                            *)
 (* This file provides instances of order structure (total orders or below) on *)
 (* the following types:                                                       *)
@@ -56,9 +69,9 @@ From mathcomp Require Import preorder porder lattice total_order.
 (* - n.-tuplelexi[d] T (for lexicographic ordering).                          *)
 (* Use `HB.about type` to discover the instances on type.                     *)
 (*                                                                            *)
-(* In order to get a canonical lexicographic order on prod, seq, and tuple,   *)
-(* one may import modules DefaultProdLexiOrder, DefaultSeqLexiOrder, and      *)
-(* DefaultTupleLexiOrder.                                                     *)
+(* In order to get a canonical lexicographic order on prod, seq, tuple, and   *)
+(* sum one may import modules DefaultProdLexiOrder, DefaultSeqLexiOrder,      *)
+(* DefaultTupleLexiOrder, DefaultSumLexiOrder.                                *)
 (*                                                                            *)
 (* We provide Order.enum_val, Order.enum_rank, and Order.enum_rank_in, which  *)
 (* are monotonic variations of enum_val, enum_rank, and enum_rank_in          *)
@@ -321,6 +334,18 @@ Reserved Notation ">=<^s y :> T" (at level 35, y at next level).
 Reserved Notation "x ><^s y" (at level 70, no associativity).
 Reserved Notation "><^s x" (at level 35).
 Reserved Notation "><^s y :> T" (at level 35, y at next level).
+
+Reserved Notation "x <=^s y <=^s z" (at level 70, y, z at next level).
+Reserved Notation "x <^s y <=^s z" (at level 70, y, z at next level).
+Reserved Notation "x <=^s y <^s z" (at level 70, y, z at next level).
+Reserved Notation "x <^s y <^s z" (at level 70, y, z at next level).
+Reserved Notation "x <=^s y ?= 'iff' c" (at level 70, y, c at next level,
+  format "x '[hv'  <=^s  y '/'  ?=  'iff'  c ']'").
+Reserved Notation "x <=^s y ?= 'iff' c :> T" (at level 70, y, c at next level,
+  format "x '[hv'  <=^s  y '/'  ?=  'iff'  c  :> T ']'").
+
+Reserved Notation "\bot^s".
+Reserved Notation "\top^s".
 
 Module Order.
 
@@ -853,27 +878,23 @@ Notation "\max^l_ ( i 'in' A ) F" :=
 End SeqLexiSyntax.
 HB.export SeqLexiSyntax.
 
-(*****************************)
-(* Definition of sum_display *)
-(*****************************)
+(*********************************)
+(* Definition of sumlexi_display *)
+(*********************************)
 
-Fact sum_display_unit (_ _ : unit) : unit. Proof. exact: tt. Qed.
+Definition sumlexi_display (displ dispr : disp_t) : disp_t. Proof. by []. Qed.
 
-Definition sum_display (displ dispr : disp_t) : disp_t :=
-  Disp (sum_display_unit (d1 displ) (d1 dispr))
-       (sum_display_unit (d2 displ) (d2 dispr)).
+Module Import SumLexiSyntax.
 
-Module Import SumSyntax.
-
-Notation "<=^s%O" := (@le (sum_display _ _) _) : function_scope.
-Notation ">=^s%O" := (@ge (sum_display _ _) _)  : function_scope.
-Notation ">=^s%O" := (@ge (sum_display _ _) _)  : function_scope.
-Notation "<^s%O" := (@lt (sum_display _ _) _) : function_scope.
-Notation ">^s%O" := (@gt (sum_display _ _) _) : function_scope.
-Notation "<?=^s%O" := (@leif (sum_display _ _) _) : function_scope.
-Notation ">=<^s%O" := (@comparable (sum_display _ _) _) : function_scope.
-Notation "><^s%O" := (fun x y => ~~ (@comparable (sum_display _ _) _ x y)) :
-  function_scope.
+Notation "<=^s%O" := (@le (sumlexi_display _ _) _) : function_scope.
+Notation ">=^s%O" := (@ge (sumlexi_display _ _) _)  : function_scope.
+Notation ">=^s%O" := (@ge (sumlexi_display _ _) _)  : function_scope.
+Notation "<^s%O" := (@lt (sumlexi_display _ _) _) : function_scope.
+Notation ">^s%O" := (@gt (sumlexi_display _ _) _) : function_scope.
+Notation "<?=^s%O" := (@leif (sumlexi_display _ _) _) : function_scope.
+Notation ">=<^s%O" := (@comparable (sumlexi_display _ _) _) : function_scope.
+Notation "><^s%O" :=
+  (fun x y => ~~ (@comparable (sumlexi_display _ _) _ x y)) : function_scope.
 
 Notation "<=^s y" := (>=^s%O y) : order_scope.
 Notation "<=^s y :> T" := (<=^s (y : T)) (only parsing) : order_scope.
@@ -886,9 +907,11 @@ Notation ">^s y" := (<^s%O y) : order_scope.
 Notation ">^s y :> T" := (>^s (y : T)) (only parsing) : order_scope.
 
 Notation "x <=^s y" := (<=^s%O x y) : order_scope.
-Notation "x <=^s y :> T" := ((x : T) <=^s (y : T)) (only parsing) : order_scope.
+Notation "x <=^s y :> T" := ((x : T) <=^s (y : T)) (only parsing) :
+  order_scope.
 Notation "x >=^s y" := (y <=^s x) (only parsing) : order_scope.
-Notation "x >=^s y :> T" := ((x : T) >=^s (y : T)) (only parsing) : order_scope.
+Notation "x >=^s y :> T" := ((x : T) >=^s (y : T)) (only parsing) :
+  order_scope.
 
 Notation "x <^s y"  := (<^s%O x y) : order_scope.
 Notation "x <^s y :> T" := ((x : T) <^s (y : T)) (only parsing) : order_scope.
@@ -912,8 +935,11 @@ Notation "><^s y" := [pred x | ~~ (>=<^s%O x y)] : order_scope.
 Notation "><^s y :> T" := (><^s (y : T)) (only parsing) : order_scope.
 Notation "x ><^s y" := (~~ (><^s%O x y)) : order_scope.
 
-End SumSyntax.
-HB.export SumSyntax.
+Notation "\bot^s" := (@bottom (sumlexi_display _ _) _) : order_scope.
+Notation "\top^s" := (@top (sumlexi_display _ _) _) : order_scope.
+
+End SumLexiSyntax.
+HB.export SumLexiSyntax.
 
 (*********************************************************)
 (* We declare lexicographic ordering on dependent pairs. *)
@@ -1833,14 +1859,14 @@ End DefaultTupleLexiOrder.
 (* which has canonical order (left is less than right). *)
 (********************************************************)
 
-Module SumOrder.
+Module SumLexiOrder.
 
 Local Open Scope type_scope. (* FIXME *)
 
 Definition type (disp : disp_t) (T T' : Type) := T + T'.
 Definition type_
   (disp1 disp2 : disp_t) (T : preorderType disp1) (T' : preorderType disp2) :=
-  type (sum_display disp1 disp2) T T'.
+  type (sumlexi_display disp1 disp2) T T'.
 
 Section Basis.
 Context {disp : disp_t}.
@@ -1855,8 +1881,9 @@ Local Notation "T + T'" := (type disp T T') : type_scope.
 End Basis.
 
 Section Preorder.
-Context (disp1 disp2 : disp_t).
+Context (disp1 disp2 disp3 : disp_t).
 Context (T1 : preorderType disp1) (T2 : preorderType disp2).
+Local Notation "T1 + T2" := (type disp3 T1 T2) : type_scope.
 Implicit Types (x y : T1 + T2).
 
 Let le x y : bool :=
@@ -1878,57 +1905,17 @@ Let lt x y : bool :=
 Fact lt_def x y : lt x y = le x y && ~~ le y x.
 Proof. by case: x; case: y => x y; rewrite /lt /le ?lt_leAnge. Qed.
 
-Fact gt_def x y : lt y x = le y x && ~~ le x y.
-Proof. by case: x; case: y => x y; rewrite /lt /le ?lt_leAnge. Qed.
-
 Fact refl : reflexive le.
-Proof. by case => x; rewrite /le lexx. Qed.
-
-Fact ge_refl : reflexive (fun x y => le y x).
 Proof. by case => x; rewrite /le lexx. Qed.
 
 Fact trans : transitive le.
 Proof. rewrite /le => -[y | y] [x | x] [z | z] //; apply: le_trans. Qed.
 
-Fact ge_trans : transitive (fun x y => le y x).
-Proof. rewrite /le => -[y | y] [x | x] [z | z] // /[swap]; apply: le_trans. Qed.
-
-End Preorder.
-
-Section Preorder.
-Context (disp1 disp2 disp3 : disp_t).
-Context (T1 : preorderType disp1) (T2 : preorderType disp2).
-Local Notation "T1 + T2" := (type disp3 T1 T2) : type_scope.
-Implicit Types (x y : T1 + T2).
-
-Let T1' : Type := T1.
-HB.instance Definition _ := Preorder.on T1'.
-Let T2' : Type := T2.
-HB.instance Definition _ := Preorder.on T2'.
-
-Definition le x y : bool :=
-  match x, y with
-  | inl _, inr _ => true
-  | inl a1, inl a2 => a1 <= a2
-  | inr _, inl _ => false
-  | inr b1, inr b2 => b1 <= b2
-  end.
-
-Definition lt x y : bool :=
-  match x, y with
-  | inl _, inr _ => true
-  | inl a1, inl a2 => a1 < a2
-  | inr _, inl _ => false
-  | inr b1, inr b2 => b1 < b2
-  end.
-
 #[export]
-HB.instance Definition _ := @isDuallyPreorder.Build disp3 (T1 + T2) le lt
-  (@lt_def _ _ T1' T2') (@gt_def _ _ T1' T2')
-  (@refl _ _ T1' T2') (@ge_refl _ _ T1' T2')
-  (@trans _ _ T1' T2') (@ge_trans _ _ T1' T2').
+HB.instance Definition _ :=
+  @isPreorder.Build disp3 (T1 + T2) le lt lt_def refl trans.
 
-Lemma leEsum x y : (x <= y) = match x, y with
+Lemma leEsumlexi x y : (x <= y) = match x, y with
   | inl _, inr _ => true
   | inl a1, inl a2 => a1 <= a2
   | inr _, inl _ => false
@@ -1936,7 +1923,7 @@ Lemma leEsum x y : (x <= y) = match x, y with
   end.
 Proof. by []. Qed.
 
-Lemma ltEsum x y : (x < y) = match x, y with
+Lemma ltEsumlexi x y : (x < y) = match x, y with
   | inl _, inr _ => true
   | inl a1, inl a2 => a1 < a2
   | inr _, inl _ => false
@@ -1947,60 +1934,36 @@ Proof. by []. Qed.
 End Preorder.
 
 Section BPreorder.
-Context (disp1 disp2 : disp_t).
+Context (disp1 disp2 disp3 : disp_t).
 Context (T1 : bPreorderType disp1) (T2 : preorderType disp2).
-Local Notation "T1 + T2" := (type (Disp tt tt) T1 T2) : type_scope.
+Local Notation "T1 + T2" := (type disp3 T1 T2) : type_scope.
 Implicit Types (x : T1 + T2).
 
 Fact le0x x : inl \bot <= x :> T1 + T2.
-Proof. by case: x => x; rewrite leEsum. Qed.
-
-End BPreorder.
-
-Section BPreorder.
-Context (disp1 disp2 disp3 : disp_t).
-Context (T1 : bPreorderType disp1) (T2 : preorderType disp2).
-Local Notation "T1 + T2" := (type disp3 T1 T2) : type_scope.
-
-Let T1' : Type := T1.
-HB.instance Definition _ := BPreorder.on T1'.
-Let T2' : Type := T2.
-HB.instance Definition _ := Preorder.on T2'.
+Proof. by case: x => x; rewrite leEsumlexi. Qed.
 
 #[export]
 HB.instance Definition _ :=
-  @hasBottom.Build disp3 (T1 + T2) (inl \bot) (@le0x _ _ T1' T2').
+  @hasBottom.Build disp3 (T1 + T2) (inl \bot) le0x.
 
-Lemma botEsum : \bot = (inl \bot) :> T1 + T2. Proof. by []. Qed.
+Lemma botEsumlexi : \bot = (inl \bot) :> T1 + T2. Proof. by []. Qed.
 
 End BPreorder.
 
 Section TPreorder.
-Context (disp1 disp2 : disp_t).
+Context (disp1 disp2 disp3 : disp_t).
 Context (T1 : preorderType disp1) (T2 : tPreorderType disp2).
-Local Notation "T1 + T2" := (type (sum_display disp1 disp2) T1 T2) : type_scope.
+Local Notation "T1 + T2" := (type disp3 T1 T2) : type_scope.
 Implicit Types (x : T1 + T2).
 
 Fact lex1 x : x <= inr \top :> T1 + T2.
-Proof. by case: x => x; rewrite leEsum. Qed.
-
-End TPreorder.
-
-Section TPreorder.
-Context (disp1 disp2 disp3 : disp_t).
-Context (T1 : preorderType disp1) (T2 : tPreorderType disp2).
-Local Notation "T1 + T2" := (type disp3 T1 T2) : type_scope.
-
-Let T1' : Type := T1.
-HB.instance Definition _ := Preorder.on T1'.
-Let T2' : Type := T2.
-HB.instance Definition _ := TPreorder.on T2'.
+Proof. by case: x => x; rewrite leEsumlexi. Qed.
 
 #[export]
 HB.instance Definition _ :=
-  @hasTop.Build disp3 (T1 + T2) (inr \top) (@lex1 _ _ T1' T2').
+  @hasTop.Build disp3 (T1 + T2) (inr \top) lex1.
 
-Lemma topEsum : \top = inr \top :> T1 + T2. Proof. by []. Qed.
+Lemma topEsumlexi : \top = inr \top :> T1 + T2. Proof. by []. Qed.
 
 End TPreorder.
 
@@ -2017,53 +1980,51 @@ Context (disp1 disp2 disp3 : disp_t).
 End FinPreorder.
 
 Module Exports.
-HB.reexport SumOrder.
-Notation "T +sum[ d ] T'" := (type d T T')
-  (at level 70, d at next level, format "T  +sum[ d ]  T'") : type_scope.
-Notation "T +s T'" := (type_ T T')
-  (at level 70, format "T  +s  T'") : type_scope.
-Definition leEsum := @leEsum.
-Definition ltEsum := @ltEsum.
-Definition botEsum := @botEsum.
-Definition topEsum := @topEsum.
+HB.reexport SumLexiOrder.
+Notation "T +lexi[ d ] T'" := (type d T T')
+  (at level 70, d at next level, format "T  +lexi[ d ]  T'") : type_scope.
+Notation "T +l T'" := (type_ T T')
+  (at level 70, format "T  +l  T'") : type_scope.
+Definition leEsumlexi := @leEsumlexi.
+Definition ltEsumlexi := @ltEsumlexi.
+Definition botEsumlexi := @botEsumlexi.
+Definition topEsumlexi := @topEsumlexi.
 End Exports.
-End SumOrder.
-HB.export SumOrder.Exports.
+End SumLexiOrder.
+HB.export SumLexiOrder.Exports.
 
-Module DefaultSumOrder.
-Section DefaultSumOrder.
+Module DefaultSumLexiOrder.
+Section DefaultSumLexiOrder.
 Context {disp1 disp2 : disp_t}.
 
-Let sum T1 T2 := T1 +sum[sum_display disp1 disp2] T2.
+Let sumlexi T1 T2 := T1 +lexi[sumlexi_display disp1 disp2] T2.
 
 (* FIXME: Scopes of arguments are broken in several places.                   *)
 (* FIXME: Declaring a bunch of copies is still a bit painful.                 *)
-HB.instance Definition _ (T : preorderType disp1) (T' : preorderType disp2) :=
-  Preorder.copy (T + T')%type (T +s T').
-(* Somehow this does not generate new instances ._. *)
-HB.instance Definition _ (T1 : bPreorderType disp1) (T2 : preorderType disp2)
-  : hasBottom (sum_display disp1 disp2) (sum T1 T2) :=
-  BPreorder.copy (T1 + T2)%type (sum T1 T2).
+HB.instance Definition _ (T1 : preorderType disp1) (T2 : preorderType disp2) :=
+  Preorder.copy (T1 + T2)%type (sumlexi T1 T2).
+HB.instance Definition _ (T1 : bPreorderType disp1) (T2 : preorderType disp2) :=
+  BPreorder.copy (T1 + T2)%type (sumlexi T1 T2).
 HB.instance Definition _ (T1 : preorderType disp1) (T2 : tPreorderType disp2) :=
-  TPreorder.copy (T1 + T2)%type (sum T1 T2).
+  TPreorder.copy (T1 + T2)%type (sumlexi T1 T2).
 HB.instance Definition _ (T1 : bPreorderType disp1) (T2 : tPreorderType disp2) :=
-  TBPreorder.copy (T1 + T2)%type (sum T1 T2).
+  TBPreorder.copy (T1 + T2)%type (sumlexi T1 T2).
 HB.instance Definition _
   (T1 : finPreorderType disp1) (T2 : finPreorderType disp2) :=
-  FinPreorder.copy (T1 + T2)%type (sum T1 T2).
+  FinPreorder.copy (T1 + T2)%type (sumlexi T1 T2).
 HB.instance Definition _
   (T1 : finBPreorderType disp1) (T2 : finPreorderType disp2) :=
-  FinBPreorder.copy (T1 + T2)%type (sum T1 T2).
+  FinBPreorder.copy (T1 + T2)%type (sumlexi T1 T2).
 HB.instance Definition _
   (T1 : finPreorderType disp1) (T2 : finTPreorderType disp2) :=
-  FinTPreorder.copy (T1 + T2)%type (sum T1 T2).
+  FinTPreorder.copy (T1 + T2)%type (sumlexi T1 T2).
 HB.instance Definition _
   (T1 : finBPreorderType disp1) (T2 : finTPreorderType disp2) :=
-  FinTBPreorder.copy (T1 + T2)%type (sum T1 T2).
+  FinTBPreorder.copy (T1 + T2)%type (sumlexi T1 T2).
 (* /FIXME *)
 
-End DefaultSumOrder.
-End DefaultSumOrder.
+End DefaultSumLexiOrder.
+End DefaultSumLexiOrder.
 
 (* Some lemmas about [Order.enum 'I_n] *)
 (* TOTHINK: move to OrdinalOrder? *)
@@ -2241,7 +2202,7 @@ Export Order.Exports.
 Module DefaultProdLexiOrder := Order.DefaultProdLexiOrder.
 Module DefaultSeqLexiOrder := Order.DefaultSeqLexiOrder.
 Module DefaultTupleLexiOrder := Order.DefaultTupleLexiOrder.
-Module DefaultSumOrder := Order.DefaultSumOrder.
+Module DefaultSumLexiOrder := Order.DefaultSumLexiOrder.
 
 Module tagnat.
 Section tagnat.
