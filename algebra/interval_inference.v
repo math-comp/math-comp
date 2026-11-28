@@ -1123,7 +1123,7 @@ Proof.
 apply: Itv.spec_real2 (Itv.P x) (Itv.P y).
 case: x y => [x /= _] [y /= _] => {xi yi r} -[lx ux] [ly uy]/=.
 move=> /andP[xr /=/andP[lxx xux]] /andP[yr /=/andP[lyy yuy]].
-apply/and3P; split; rewrite ?min_real//= num_itv_bound_min real_BSide_min//.
+apply/and3P; split; rewrite ?min_real//= num_itv_bound_min BSide_min.
 - apply: (comparable_le_min2 (comparable_num_itv_bound _ _)) => //.
   exact: real_comparable.
 - apply: (comparable_le_min2 _ (comparable_num_itv_bound _ _)) => //.
@@ -1137,7 +1137,7 @@ Proof.
 apply: Itv.spec_real2 (Itv.P x) (Itv.P y).
 case: x y => [x /= _] [y /= _] => {xi yi r} -[lx ux] [ly uy]/=.
 move=> /andP[xr /=/andP[lxx xux]] /andP[yr /=/andP[lyy yuy]].
-apply/and3P; split; rewrite ?max_real//= num_itv_bound_max real_BSide_max//.
+apply/and3P; split; rewrite ?max_real//= num_itv_bound_max BSide_max.
 - apply: (comparable_le_max2 (comparable_num_itv_bound _ _)) => //.
   exact: real_comparable.
 - apply: (comparable_le_max2 _ (comparable_num_itv_bound _ _)) => //.
