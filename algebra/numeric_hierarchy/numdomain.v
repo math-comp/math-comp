@@ -1997,13 +1997,15 @@ Section IntervalNumDomain.
 Variable R : numDomainType.
 Implicit Types x : R.
 
+#[deprecated(since="mathcomp 2.7.0", use=BSide_min)]
 Lemma real_BSide_min b x y : x \in Num.real -> y \in Num.real ->
   BSide b (Order.min x y) = Order.min (BSide b x) (BSide b y).
-Proof. by move=> xr yr; apply/comparable_BSide_min/real_comparable. Qed.
+Proof. by move=> _ _; exact: BSide_min. Qed.
 
+#[deprecated(since="mathcomp 2.7.0", use=BSide_max)]
 Lemma real_BSide_max b x y : x \in Num.real -> y \in Num.real ->
   BSide b (Order.max x y) = Order.max (BSide b x) (BSide b y).
-Proof. by move=> xr yr; apply/comparable_BSide_max/real_comparable. Qed.
+Proof. by move=> _ _; exact: BSide_max. Qed.
 
 Lemma mem0_itvcc_xNx x : (0 \in `[- x, x]) = (0 <= x).
 Proof. by rewrite itv_boundlr [in LHS]/<=%O /= oppr_le0 andbb. Qed.

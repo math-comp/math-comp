@@ -272,6 +272,24 @@ Definition bnd_simp := (BLeft_ltE, BRight_leE,
   BInfty_le_eqE, BInfty_ge_eqE, BInfty_ltE, BInfty_gtE, BInfty_ltF, BInfty_gtF,
   @lexx _ T, @ltxx _ T, @eqxx T).
 
+Lemma BSide_min s (x y : T) :
+  BSide s (Order.min x y) = Order.min (BSide s x) (BSide s y).
+Proof. by rewrite !minElt bnd_simp; case: ifP. Qed.
+
+Lemma BSide_max s (x y : T) :
+  BSide s (Order.max x y) = Order.max (BSide s x) (BSide s y).
+Proof. by rewrite !maxElt bnd_simp; case: ifP. Qed.
+
+#[deprecated(since="mathcomp 2.7.0", use=BSide_min)]
+Lemma comparable_BSide_min s (x y : T) : (x >=< y)%O ->
+  BSide s (Order.min x y) = Order.min (BSide s x) (BSide s y).
+Proof. by move=> ?; exact: BSide_min. Qed.
+
+#[deprecated(since="mathcomp 2.7.0", use=BSide_max)]
+Lemma comparable_BSide_max s (x y : T) : (x >=< y)%O ->
+  BSide s (Order.max x y) = Order.max (BSide s x) (BSide s y).
+Proof. by move=> ?; exact: BSide_max. Qed.
+
 Definition subitv i1 i2 :=
   let: Interval b1l b1r := i1 in
   let: Interval b2l b2r := i2 in (b2l <= b1l) && (b1r <= b2r).
@@ -446,14 +464,6 @@ HB.instance Definition _ :=
   Order.Preorder_isPOrder.Build (itv_bound_display disp) (itv_bound T)
     le_bound_anti.
 
-Lemma comparable_BSide_min s (x y : T) : (x >=< y)%O ->
-  BSide s (Order.min x y) = Order.min (BSide s x) (BSide s y).
-Proof. by rewrite !minEle bnd_simp => /comparable_leP[]. Qed.
-
-Lemma comparable_BSide_max s (x y : T) : (x >=< y)%O ->
-  BSide s (Order.max x y) = Order.max (BSide s x) (BSide s y).
-Proof. by rewrite !maxEle bnd_simp => /comparable_leP[]. Qed.
-
 Fact subitv_anti : antisymmetric (@subitv _ T).
 Proof.
 by case=> [? ?][? ?]; rewrite andbACA => /andP[] /le_anti -> /le_anti ->.
@@ -600,14 +610,6 @@ Section IntervalTotal.
 
 Variable (disp : Order.disp_t) (T : orderType disp).
 Implicit Types (a b c : itv_bound T) (x y z : T) (i : interval T).
-
-Lemma BSide_min s (x y : T) :
-  BSide s (Order.min x y) = Order.min (BSide s x) (BSide s y).
-Proof. exact: comparable_BSide_min. Qed.
-
-Lemma BSide_max s (x y : T) :
-  BSide s (Order.max x y) = Order.max (BSide s x) (BSide s y).
-Proof. exact: comparable_BSide_max. Qed.
 
 Fact itv_bound_total : total (<=%O : rel (itv_bound T)).
 Proof. by move=> [[]?|[]][[]?|[]]; rewrite /<=%O //=; case: ltgtP. Qed.
