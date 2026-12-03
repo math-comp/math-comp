@@ -87,6 +87,7 @@ with builtins; with (import <nixpkgs> {}).lib;
       #   for a complete list of Coq packages available in Nix
       # * <github_login>:<branch> is such that this will use the branch <branch>
       #   from https://github.com/<github_login>/<repository>
+      fcsl-pcm.override.version = "pi8027:mc1679";
     };
   in {
     "rocq-master".rocqPackages = common-bundles // {
