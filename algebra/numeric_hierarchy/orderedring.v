@@ -181,17 +181,17 @@ Proof. exact: ler01. Qed.
 Lemma mulr_ge0 x y : 0 <= x -> 0 <= y -> 0 <= x * y.
 Proof. exact: mulr_ge0. Qed.
 
-Lemma mulr_ge0_le0 (x y : R) : 0 <= x -> y <= 0 -> x * y <= 0.
+Lemma mulr_ge0_le0 x y : 0 <= x -> y <= 0 -> x * y <= 0.
 Proof.
 by rewrite -oppr_ge0 => /mulr_ge0 /[apply]; rewrite mulrN oppr_ge0.
 Qed.
 
-Lemma mulr_le0_ge0 (x y : R) : x <= 0 -> 0 <= y -> x * y <= 0.
+Lemma mulr_le0_ge0 x y : x <= 0 -> 0 <= y -> x * y <= 0.
 Proof.
 by rewrite -oppr_ge0 => /mulr_ge0 /[apply]; rewrite mulNr oppr_ge0.
 Qed.
 
-Lemma mulr_le0 (x y : R) : x <= 0 -> y <= 0 -> 0 <= x * y.
+Lemma mulr_le0 x y : x <= 0 -> y <= 0 -> 0 <= x * y.
 Proof.
 by rewrite -!oppr_ge0 => /mulr_ge0 /[apply]; rewrite mulrNN.
 Qed.
@@ -217,8 +217,7 @@ Qed.
 HB.instance Definition _ := GRing.isMulClosed.Build R real_num_pred
   real_mulr_closed.
 
-Lemma ler0n n : 0 <= n%:R :> R.
-Proof. by apply: mulrn_wge0; exact: ler01. Qed.
+Lemma ler0n n : 0 <= n%:R :> R. Proof. exact/mulrn_wge0/ler01. Qed.
 
 Local Hint Extern 0 (is_true (@Order.le ring_display _ _ _)) =>
   solve [apply: ler01 | apply: ler0n] : core.
@@ -813,7 +812,7 @@ apply: comparable_contra_lt xy0; first by rewrite comparable0r.
 by rewrite -!oppr_ge0 -mulrN; apply/mulr_ge0/ltW.
 Qed.
 
-Lemma pmulr_lgt0 x y : 0 < y -> (0 < x * y) = (0 < x).
+Lemma pmulr_lgt0 x y : 0 < x -> (0 < y * x) = (0 < y).
 Proof.
 move=> x0.
 apply/idP/idP => [xy0|?]; last exact: mulr_gt0.
@@ -1317,7 +1316,7 @@ Qed.
 HB.instance Definition _ :=
   GRing.isInvClosed.Build R real_num_pred real_invr_closed.
 
-Lemma invr_gt0 (x : R) : (0 < x^-1) = (0 < x).
+Lemma invr_gt0 x : (0 < x^-1) = (0 < x).
 Proof.
 case: (boolP (x \is a GRing.unit)) => [xu|/invr_out -> //].
 wlog suff hinv : x xu / 0 < x -> 0 < x^-1.
@@ -1332,7 +1331,7 @@ case/orP => i0.
 - by rewrite -mulrNN mulr_gt0 ?oppr_gt0.
 Qed.
 
-Lemma invr_ge0 (x : R) : (0 <= x^-1) = (0 <= x).
+Lemma invr_ge0 x : (0 <= x^-1) = (0 <= x).
 Proof. by rewrite !le_eqVlt !(eq_sym 0) invr_eq0 invr_gt0. Qed.
 
 Local Fact pos_invr_closed : invr_closed (@pos R).
