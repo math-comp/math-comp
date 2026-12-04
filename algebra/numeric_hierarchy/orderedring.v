@@ -636,7 +636,7 @@ Arguments signr_inj {R} [x1 x2].
 #[global] Hint Extern 0 (is_true (1 \is real)) => apply: real1 : core.
 
 Section strictpordered_theory.
-Context {R : strictPOrderedRingType}.
+Context (R : strictPOrderedRingType).
 Implicit Types x y : R.
 
 Lemma mulr_gt0 x y : 0 < x -> 0 < y -> 0 < x * y.
@@ -780,7 +780,7 @@ Qed.
 
 End strictpordered_theory.
 
-Arguments exprn_gt0 [R] n {x}.
+Arguments exprn_gt0 [R] n [x].
 
 Section numring_theory.
 Context (R : numPOrderedRingType).
@@ -1690,10 +1690,6 @@ by rewrite mulrC ltr_pM2r ?subr_gt0.
 Qed.
 
 End numidomain_theory.
-
-Arguments invr_ge0 [R].
-Arguments invr_gt0 [R].
-Arguments lerMn2r {R}.
 
 Section orderedidomain_theory.
 Context (R : orderedIdomainType).
