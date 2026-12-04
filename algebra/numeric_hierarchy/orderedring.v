@@ -26,6 +26,9 @@ From mathcomp Require Import rings_modules_and_algebras divalg orderedzmod.
 (*        orderedRingType == orderRingType such that a product of             *)
 (*                           nonnegative elements is nonnegative.             *)
 (*                           The HB class is called OrderedRing.              *)
+(*      orderedNzRingType == orderNzRingType such that a product of           *)
+(*                           nonnegative elements is nonnegative.             *)
+(*                           The HB class is called OrderedNzRing.            *)
 (* strictPOrderedRingType == porderNzRingType such that a product of          *)
 (*                           positive elements is positive.                   *)
 (*                           The HB class is called StrictPOrderedRing.       *)
@@ -469,7 +472,6 @@ Lemma num_real (R : orderedRingType) (x : R) : x \is real.
 Proof. exact: le_total. Qed.
 Hint Resolve num_real : core.
 
-Arguments ler0n : clear implicits.
 Hint Extern 0 (is_true (@Order.le ring_display _ _ _)) =>
   solve [apply: ler01 | apply: ler0n | apply: lerN10] : core.
 
@@ -780,8 +782,6 @@ Qed.
 
 End strictpordered_theory.
 
-Arguments exprn_gt0 [R] n [x].
-
 Section numring_theory.
 Context (R : numPOrderedRingType).
 Implicit Types x y z : R.
@@ -816,7 +816,7 @@ Lemma pmulr_lgt0 x y : 0 < x -> (0 < y * x) = (0 < y).
 Proof.
 move=> x0.
 apply/idP/idP => [xy0|?]; last exact: mulr_gt0.
-have yR : x \is real by rewrite -(@realrM x y) ?gt_eqF ?gtr0_real.
+have yR : y \is real by rewrite -(@realrM y x) ?gt_eqF ?gtr0_real.
 apply: comparable_contra_lt xy0; first by rewrite comparable0r.
 by rewrite -!oppr_ge0 -mulNr => /mulr_ge0; apply; apply/ltW.
 Qed.
@@ -1820,7 +1820,7 @@ rewrite !le_eqVlt => /predU1P[<-|x0] /predU1P[<-|y0].
 - by rewrite mulr0 eqxx.
 - by rewrite mul0r eqxx.
 - by rewrite mulr0 eqxx.
-by apply/orP; right; apply: mulr_gt0.
+by rewrite mulr_gt0 ?orbT.
 Qed.
 
 HB.instance Definition _ := Add_isHomo.Build R ler_wD2l.
@@ -1842,18 +1842,6 @@ HB.instance Definition _ :=
 
 Let trans_cmp : transitive (>=<%R : rel R).
 Proof. by []. Qed.
-
-Let mulr_ge0 (x y : R) : 0 <= x -> 0 <= y -> 0 <= x * y.
-Proof.
-rewrite !le_eqVlt => /predU1P[<-|x0] /predU1P[<-|y0].
-- by rewrite mulr0 eqxx.
-- by rewrite mul0r eqxx.
-- by rewrite mulr0 eqxx.
-by apply/orP; right; apply: mulr_gt0.
-Qed.
-
-Let num_real (x : R) : x \is real.
-Proof. exact: le_total. Qed.
 
 Let realrM (x y : R) :
   x != 0 -> x \is real -> (x * y \is real) = (y \is real).
