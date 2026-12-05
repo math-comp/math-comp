@@ -175,7 +175,7 @@ Module Export Theory.
 
 Export Num.Theory.
 
-Section pordered_theory.
+Section POrderedRingTheory.
 Context (R : porderedRingType).
 Implicit Types x y : R.
 
@@ -210,11 +210,11 @@ HB.instance Definition _ := GRing.isMulClosed.Build R nneg_num_pred
 Local Fact real_mulr_closed : mulr_closed (@real R).
 Proof.
 split=> [|x y]; first by rewrite realE ler01.
-rewrite !realE => /orP[] x0 /orP[] y0; apply/orP.
-- by left; apply: mulr_ge0.
-- by right; apply: mulr_ge0_le0.
-- by right; apply: mulr_le0_ge0.
-- by left; apply: mulr_le0.
+rewrite !realE => /orP[] x0 /orP[] y0.
+- by rewrite mulr_ge0.
+- by rewrite mulr_ge0_le0 ?orbT.
+- by rewrite mulr_le0_ge0 ?orbT.
+- by rewrite mulr_le0.
 Qed.
 #[export]
 HB.instance Definition _ := GRing.isMulClosed.Build R real_num_pred
@@ -464,7 +464,7 @@ Proof.
 by move=> x y xy;rewrite -mulr_natl -[y *+ n]mulr_natl ler_wpM2l.
 Qed.
 
-End pordered_theory.
+End POrderedRingTheory.
 
 Arguments ler01 {R}.
 
@@ -475,7 +475,7 @@ Hint Resolve num_real : core.
 Hint Extern 0 (is_true (@Order.le ring_display _ _ _)) =>
   solve [apply: ler01 | apply: ler0n | apply: lerN10] : core.
 
-Section nzpordered_theory.
+Section POrderedNzRingTheory.
 Context (R : porderedNzRingType).
 Implicit Types x y : R.
 
@@ -628,7 +628,7 @@ Proof. by rewrite gt_eqF // natr_indexg_gt0. Qed.
 
 End FinGroup.
 
-End nzpordered_theory.
+End POrderedNzRingTheory.
 
 Arguments ltr01 {R}.
 Arguments signr_inj {R} [x1 x2].
@@ -637,7 +637,7 @@ Arguments signr_inj {R} [x1 x2].
 #[global] Hint Extern 0 (is_true (_%:R \is real)) => apply: realn : core.
 #[global] Hint Extern 0 (is_true (1 \is real)) => apply: real1 : core.
 
-Section strictpordered_theory.
+Section StrictPOrderedRingTheory.
 Context (R : strictPOrderedRingType).
 Implicit Types x y : R.
 
@@ -780,11 +780,14 @@ rewrite exprD gtr_pMlW ?exprn_gt0 // exprn_ilt1 ?ltW //.
 by rewrite subn_eq0 -ltnNge.
 Qed.
 
-End strictpordered_theory.
+End StrictPOrderedRingTheory.
 
-Section numring_theory.
+Section NumPOrderedRingTheory.
 Context (R : numPOrderedRingType).
 Implicit Types x y z : R.
+
+#[export]
+HB.instance Definition _ := GRing.SmulClosed.on (@real_num_pred R).
 
 Lemma realMr x y : x != 0 -> x \is real -> (x * y \is real) = (y \is real).
 Proof. exact: realMr. Qed.
@@ -1221,12 +1224,12 @@ Lemma real_BSide_max b x y : x \in Num.real -> y \in Num.real ->
   BSide b (Order.max x y) = Order.max (BSide b x) (BSide b y).
 Proof. by move=> xr yr; apply/comparable_BSide_max/real_comparable. Qed.
 
-End numring_theory.
+End NumPOrderedRingTheory.
 
 Arguments ler_sqr {R} [x y].
 Arguments ltr_sqr {R} [x y].
 
-Section strictorderedring_theory.
+Section StrictOrderedRingTheory.
 Context (R : strictOrderedRingType).
 Implicit Types x y z t : R.
 
@@ -1235,9 +1238,9 @@ Implicit Types x y z t : R.
 Lemma mulr_lt0 x y :
   (x * y < 0) = [&& x != 0, y != 0 & (x < 0) (+) (y < 0)].
 Proof.
-case: (ltgtP 0 x) => [x_gt0|x_lt0|<-]; last by rewrite mul0r.
-- by rewrite pmulr_rlt0 //; case: ltgtP.
-- by rewrite nmulr_rlt0 //; case: ltgtP.
+have [x_gt0|x_lt0|<-] := ltgtP 0 x; last by rewrite mul0r.
+  by rewrite pmulr_rlt0 //; case: ltgtP.
+by rewrite nmulr_rlt0 //; case: ltgtP.
 Qed.
 
 Lemma neq0_mulr_lt0 x y :
@@ -1248,11 +1251,11 @@ Lemma mulr_sign_lt0 (b : bool) x :
   ((-1) ^+ b * x < 0) = (x != 0) && (b (+) (x < 0)%R).
 Proof. by rewrite mulr_lt0 signr_lt0 signr_eq0. Qed.
 
-End strictorderedring_theory.
+End StrictOrderedRingTheory.
 
 #[global] Hint Resolve num_real : core.
 
-Section porderedidomain_theory.
+Section POrderedIDomainTheory.
 Context (R : porderedIdomainType).
 Implicit Types x y : R.
 
@@ -1293,51 +1296,23 @@ Definition miditv (i : interval R) : R :=
   | _ => 0
   end.
 
-End porderedidomain_theory.
+End POrderedIDomainTheory.
 
-Section numidomain_theory.
+Section NumPOrderedIDomainTheory.
 Context (R : numPOrderedIdomainType).
 Implicit Types x y : R.
 
-Local Fact real_semiring_closed : semiring_closed (@real R).
-Proof. by split; [exact: rpred0D|exact: rpred1M]. Qed.
-#[export]
-HB.instance Definition _ :=
-  GRing.isSemiringClosed.Build R real_num_pred real_semiring_closed.
-
-Local Fact real_invr_closed : invr_closed (@real R).
-Proof.
-move=> /= x xR.
-case: (boolP (x \is a GRing.unit)) => [xu|/invr_out -> //].
-have x0 : x != 0 by apply: contraPneq xu => ->; rewrite unitr0.
-by rewrite -(realMr x^-1 x0 xR) divrr // realE ler01.
-Qed.
-#[export]
-HB.instance Definition _ :=
-  GRing.isInvClosed.Build R real_num_pred real_invr_closed.
-
 Lemma invr_gt0 x : (0 < x^-1) = (0 < x).
 Proof.
-case: (boolP (x \is a GRing.unit)) => [xu|/invr_out -> //].
-wlog suff hinv : x xu / 0 < x -> 0 < x^-1.
-  apply/idP/idP; last exact: hinv.
-  by move/hinv; rewrite invrK unitrV; apply.
-rewrite -(divrK xu x^-1) => x0.
-apply: mulr_gt0 => //.
-have : x^-1 \is real by apply/real_invr_closed/gtr0_real.
-rewrite realE !le_eqVlt (eq_sym 0) invr_eq0 gt_eqF //=.
-case/orP => i0. 
-- exact: mulr_gt0.
-- by rewrite -mulrNN mulr_gt0 ?oppr_gt0.
+have [ux | nux] := boolP (x \is a GRing.unit); last by rewrite invr_out.
+by apply/idP/idP=> /ltr_pM2r <-; rewrite mul0r (mulrV, mulVr) ?ltr01.
 Qed.
 
 Lemma invr_ge0 x : (0 <= x^-1) = (0 <= x).
 Proof. by rewrite !le_eqVlt !(eq_sym 0) invr_eq0 invr_gt0. Qed.
 
 Local Fact pos_invr_closed : invr_closed (@pos R).
-Proof.
-by move=> /= x; rewrite !posrE invr_gt0.
-Qed.
+Proof. by move=> /= x; rewrite !posrE invr_gt0. Qed.
 #[export]
 HB.instance Definition _ :=
   GRing.isInvClosed.Build R pos_num_pred pos_invr_closed.
@@ -1347,6 +1322,12 @@ Proof. by move=> /= x; rewrite !nnegrE invr_ge0. Qed.
 #[export]
 HB.instance Definition _ :=
   GRing.isInvClosed.Build R nneg_num_pred nneg_invr_closed.
+
+Local Fact real_invr_closed : invr_closed (@real R).
+Proof. by move=> /= x; rewrite 2!realE -2!oppr_ge0 -invrN 2!invr_ge0. Qed.
+#[export]
+HB.instance Definition _ :=
+  GRing.isInvClosed.Build R real_num_pred real_invr_closed.
 
 Lemma pmulr_rge0 x y : 0 < x -> (0 <= x * y) = (0 <= y).
 Proof.
@@ -1689,9 +1670,9 @@ rewrite ltr_pM2r //= eqxx -addrA mulrDr mulrC -ltrBlDl -mulrBl.
 by rewrite mulrC ltr_pM2r ?subr_gt0.
 Qed.
 
-End numidomain_theory.
+End NumPOrderedIDomainTheory.
 
-Section orderedidomain_theory.
+Section OrderedIDomainTheory.
 Context (R : orderedIdomainType).
 
 Implicit Types x y z t : R.
@@ -1798,7 +1779,7 @@ Proof. by move=> x_le0; apply: real_maxr_nMl. Qed.
 
 End MinMax.
 
-End orderedidomain_theory.
+End OrderedIDomainTheory.
 
 End Theory.
 
