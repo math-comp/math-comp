@@ -110,22 +110,18 @@ HB.structure Definition POrderedNormedZmodule (R : porderZmodType) :=
   { M of POrderedZmodule M & Zmodule_isSemiNormed R M &
       SemiNormedZmodule_isPositiveDefinite R M }.
 
-HB.mixin Record NumZmod_isNumRing R & GRing.NzRing R & POrderZmodule R
-  & NormedZmodule (POrderZmodule.clone R _) R := {
- addr_gt0 : forall x y : R, 0 < x -> 0 < y -> 0 < (x + y);
- ger_leVge : forall x y : R, 0 <= x -> 0 <= y -> (x <= y) || (y <= x);
- normrM : {morph (norm : R -> R) : x y / x * y};
- ler_def : forall x y : R, (x <= y) = (norm (y - x) == (y - x));
+HB.mixin Record NumPOrderedIntegralDomain_isNumRing R
+  & NumPOrderedIntegralDomain R & NormedZmodule (POrderZmodule.clone R _) R := {
+  normrM : {morph (norm : R -> R) : x y / x * y};
+  ler_def : forall x y : R, (x <= y) = (norm (y - x) == (y - x));
 }.
 
 #[short(type="numDomainType")]
 HB.structure Definition NumDomain := { R of
   NumPOrderedIntegralDomain R &
   NormedZmodule (POrderZmodule.clone R _) R &
-  NumZmod_isNumRing R
+  NumPOrderedIntegralDomain_isNumRing R
 }.
-Arguments addr_gt0 {_} [x y] : rename.
-Arguments ger_leVge {_} [x y] : rename.
 
 Module NumDomainExports.
 Bind Scope ring_scope with NumDomain.sort.
@@ -999,13 +995,56 @@ HB.instance Definition _ :=
 HB.end.
 
 (* numDomainType *)
-HB.factory Record isNumRing R & GRing.NzRing R & POrderZmodule R
-  & GRing.IntegralDomain R
-  & NormedZmodule (POrderZmodule.clone R _) R := {
- addr_gt0 : forall x y : R, 0 < x -> 0 < y -> 0 < (x + y);
- ger_leVge : forall x y : R, 0 <= x -> 0 <= y -> (x <= y) || (y <= x);
- normrM : {morph (norm : R -> R) : x y / x * y};
- ler_def : forall x y : R, (x <= y) = (norm (y - x) == (y - x));
+HB.factory Record NumZmodule_isNumRing R & GRing.IntegralDomain R
+  & NumZmodule R & NormedZmodule (POrderZmodule.clone R _) R := {
+  normrM : {morph (norm : R -> R) : x y / x * y};
+  ler_def : forall x y : R, (x <= y) = (norm (y - x) == (y - x));
+}.
+HB.builders Context R & NumZmodule_isNumRing R.
+
+Fact ler01 : 0 <= 1 :> R.
+Proof.
+have n1_nz: norm (1 : R) != 0.
+  by apply: contraNneq (@oner_neq0 R) => /normr0_eq0->.
+by rewrite ler_def subr0 -(inj_eq (mulfI n1_nz)) -normrM !mulr1.
+Qed.
+
+Fact mulr_ge0 (x y : R) : 0 <= x -> 0 <= y -> 0 <= x * y.
+Proof. by rewrite !ler_def !subr0 normrM => /eqP-> /eqP->. Qed.
+
+HB.instance Definition _ := Ring_isPOrdered.Build R ler01 mulr_ge0.
+
+Fact mulr_gt0 (x y : R) : 0 < x -> 0 < y -> 0 < x * y.
+Proof.
+rewrite !lt_def => /andP[x0 x_ge0] /andP[y0 y_ge0].
+by rewrite mulr_ge0 ?mulf_neq0.
+Qed.
+
+HB.instance Definition _ := POrderRing_isStrictPOrdered.Build R mulr_gt0.
+
+Fact realMr (x y : R) : x != 0 -> x \is real -> (x * y \is real) = (y \is real).
+Proof.
+rewrite !realE !ler_def !subr0 !add0r !normrN normrM => x0 /orP[] /eqP->.
+- by rewrite -mulrN !(inj_eq (mulfI x0)).
+- by rewrite mulNr eqr_oppLR eqr_opp -mulrN !(inj_eq (mulfI x0)) orbC.
+Qed.
+
+Fact realrM (x y : R) : y != 0 -> y \is real -> (x * y \is real) = (x \is real).
+Proof. by rewrite mulrC; exact: realMr. Qed.
+
+HB.instance Definition _ := Ring_hasNumMul.Build R realMr realrM.
+
+HB.instance Definition _ :=
+  NumPOrderedIntegralDomain_isNumRing.Build R normrM ler_def.
+HB.end.
+
+(* TODO: Rename to POrderZmodule_isNumRing? *)
+HB.factory Record isNumRing R & GRing.IntegralDomain R
+  & POrderZmodule R & NormedZmodule (POrderZmodule.clone R _) R := {
+  addr_gt0 : forall x y : R, 0 < x -> 0 < y -> 0 < (x + y);
+  ger_leVge : forall x y : R, 0 <= x -> 0 <= y -> (x <= y) || (y <= x);
+  normrM : {morph (norm : R -> R) : x y / x * y};
+  ler_def : forall x y : R, (x <= y) = (norm (y - x) == (y - x));
 }.
 HB.builders Context R & isNumRing R.
 
@@ -1034,42 +1073,21 @@ Qed.
 
 HB.instance Definition _ :=
   POrderedZmodule_hasTransCmp.Build R comparabler_trans.
-
-Fact ler01 : 0 <= 1 :> R.
-Proof.
-have n1_nz: norm (1 : R) != 0.
-  by apply: contraNneq (@oner_neq0 R) => /normr0_eq0->.
-by rewrite ler_def subr0 -(inj_eq (mulfI n1_nz)) -normrM !mulr1.
-Qed.
-
-Fact mulr_ge0 (x y : R) : 0 <= x -> 0 <= y -> 0 <= x * y.
-Proof. by rewrite !ler_def !subr0 normrM => /eqP-> /eqP->. Qed.
-
-HB.instance Definition _ := Ring_isPOrdered.Build R ler01 mulr_ge0.
-
-Fact mulr_gt0 (x y : R) : 0 < x -> 0 < y -> 0 < x * y.
-Proof.
-rewrite !lt_def => /andP[x0 x_ge0] /andP[y0 y_ge0].
-by rewrite mulr_ge0 ?mulf_neq0.
-Qed.
-
-HB.instance Definition _ := POrderRing_isStrictPOrdered.Build R mulr_gt0.
-
-Let realMr (x y : R) : x != 0 -> x \is real -> (x * y \is real) = (y \is real).
-Proof.
-rewrite !realE !ler_def !subr0 !add0r !normrN normrM => x0 /orP[] /eqP->.
-- by rewrite -mulrN !(inj_eq (mulfI x0)).
-- by rewrite mulNr eqr_oppLR eqr_opp -mulrN !(inj_eq (mulfI x0)) orbC.
-Qed.
-
-Let realrM (x y : R) : y != 0 -> y \is real -> (x * y \is real) = (x \is real).
-Proof. by rewrite mulrC; exact: realMr. Qed.
-
-HB.instance Definition _ := Ring_hasNumMul.Build R realMr realrM.
-
-HB.instance Definition _ :=
-  NumZmod_isNumRing.Build R addr_gt0 ger_leVge normrM ler_def.
+HB.instance Definition _ := NumZmodule_isNumRing.Build R normrM ler_def.
 HB.end.
+
+(* TODO: Deprecate *)
+HB.factory Record NumZmod_isNumRing R & GRing.IntegralDomain R
+  & NumZmodule R & NormedZmodule (POrderZmodule.clone R _) R := {
+  addr_gt0 : forall x y : R, 0 < x -> 0 < y -> 0 < (x + y);
+  ger_leVge : forall x y : R, 0 <= x -> 0 <= y -> (x <= y) || (y <= x);
+  normrM : {morph (norm : R -> R) : x y / x * y};
+  ler_def : forall x y : R, (x <= y) = (norm (y - x) == (y - x));
+}.
+HB.builders Context R & NumZmod_isNumRing R.
+HB.instance Definition _ := NumZmodule_isNumRing.Build R normrM ler_def.
+HB.end.
+(* /TODO *)
 
 HB.factory Record IntegralDomain_isNumRing R & GRing.IntegralDomain R := {
   Rle : rel R;
