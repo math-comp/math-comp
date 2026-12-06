@@ -470,7 +470,8 @@ Arguments ler01 {R}.
 
 Lemma num_real (R : orderedRingType) (x : R) : x \is real. 
 Proof. exact: le_total. Qed.
-Hint Resolve num_real : core.
+
+#[global] Hint Extern 0 (is_true (_ \is real)) => apply: num_real : core.
 
 Hint Extern 0 (is_true (@Order.le ring_display _ _ _)) =>
   solve [apply: ler01 | apply: ler0n | apply: lerN10] : core.
@@ -1253,8 +1254,6 @@ Proof. by rewrite mulr_lt0 signr_lt0 signr_eq0. Qed.
 
 End StrictOrderedRingTheory.
 
-#[global] Hint Resolve num_real : core.
-
 Section POrderedIDomainTheory.
 Context (R : porderedIdomainType).
 Implicit Types x y : R.
@@ -1676,8 +1675,6 @@ Section OrderedIDomainTheory.
 Context (R : orderedIdomainType).
 
 Implicit Types x y z t : R.
-Let numR_real := @num_real R.
-Hint Resolve numR_real : core.
 
 Lemma sgr_cp0 x :
   ((sg x == 1) = (0 < x)) *
@@ -1711,28 +1708,28 @@ Lemma sgr_ge0 x : (sgr x >= 0) = (x >= 0).
 Proof. by rewrite !leNgt sgr_lt0. Qed.
 
 Lemma exprn_even_ge0 n x : ~~ odd n -> 0 <= x ^+ n.
-Proof. by move=> even_n; rewrite real_exprn_even_ge0 ?num_real. Qed.
+Proof. by move=> even_n; rewrite real_exprn_even_ge0. Qed.
 
 Lemma exprn_even_gt0 n x : ~~ odd n -> (0 < x ^+ n) = (n == 0)%N || (x != 0).
-Proof. by move=> even_n; rewrite real_exprn_even_gt0 ?num_real. Qed.
+Proof. by move=> even_n; rewrite real_exprn_even_gt0. Qed.
 
 Lemma exprn_even_le0 n x : ~~ odd n -> (x ^+ n <= 0) = (n != 0) && (x == 0).
-Proof. by move=> even_n; rewrite real_exprn_even_le0 ?num_real. Qed.
+Proof. by move=> even_n; rewrite real_exprn_even_le0. Qed.
 
 Lemma exprn_even_lt0 n x : ~~ odd n -> (x ^+ n < 0) = false.
-Proof. by move=> even_n; rewrite real_exprn_even_lt0 ?num_real. Qed.
+Proof. by move=> even_n; rewrite real_exprn_even_lt0. Qed.
 
 Lemma exprn_odd_ge0 n x : odd n -> (0 <= x ^+ n) = (0 <= x).
-Proof. by move=> even_n; rewrite real_exprn_odd_ge0 ?num_real. Qed.
+Proof. by move=> even_n; rewrite real_exprn_odd_ge0. Qed.
 
 Lemma exprn_odd_gt0 n x : odd n -> (0 < x ^+ n) = (0 < x).
-Proof. by move=> even_n; rewrite real_exprn_odd_gt0 ?num_real. Qed.
+Proof. by move=> even_n; rewrite real_exprn_odd_gt0. Qed.
 
 Lemma exprn_odd_le0 n x : odd n -> (x ^+ n <= 0) = (x <= 0).
-Proof. by move=> even_n; rewrite real_exprn_odd_le0 ?num_real. Qed.
+Proof. by move=> even_n; rewrite real_exprn_odd_le0. Qed.
 
 Lemma exprn_odd_lt0 n x : odd n -> (x ^+ n < 0) = (x < 0).
-Proof. by move=> even_n; rewrite real_exprn_odd_lt0 ?num_real. Qed.
+Proof. by move=> even_n; rewrite real_exprn_odd_lt0. Qed.
 
 (* Special lemmas for squares. *)
 
