@@ -150,16 +150,16 @@ Reserved Notation "<= y" (at level 35).
 Reserved Notation ">= y" (at level 35).
 Reserved Notation "< y" (at level 35).
 Reserved Notation "> y" (at level 35).
-Reserved Notation "<= y :> T" (at level 35, y at next level).
-Reserved Notation ">= y :> T" (at level 35, y at next level).
-Reserved Notation "< y :> T" (at level 35, y at next level).
-Reserved Notation "> y :> T" (at level 35, y at next level).
+Reserved Notation "<= y :> T".
+Reserved Notation ">= y :> T".
+Reserved Notation "< y :> T".
+Reserved Notation "> y :> T".
 Reserved Notation "x >=< y" (at level 70, no associativity).
 Reserved Notation ">=< y" (at level 35).
-Reserved Notation ">=< y :> T" (at level 35, y at next level).
+Reserved Notation ">=< y :> T".
 Reserved Notation "x >< y" (at level 70, no associativity).
 Reserved Notation ">< x" (at level 35).
-Reserved Notation ">< y :> T" (at level 35, y at next level).
+Reserved Notation ">< y :> T".
 Reserved Notation "f \min g" (at level 50, left associativity).
 Reserved Notation "f \max g" (at level 50, left associativity).
 
@@ -185,28 +185,28 @@ Reserved Notation "<=^d y" (at level 35).
 Reserved Notation ">=^d y" (at level 35).
 Reserved Notation "<^d y" (at level 35).
 Reserved Notation ">^d y" (at level 35).
-Reserved Notation "<=^d y :> T" (at level 35, y at next level).
-Reserved Notation ">=^d y :> T" (at level 35, y at next level).
-Reserved Notation "<^d y :> T" (at level 35, y at next level).
-Reserved Notation ">^d y :> T" (at level 35, y at next level).
+Reserved Notation "<=^d y :> T".
+Reserved Notation ">=^d y :> T".
+Reserved Notation "<^d y :> T".
+Reserved Notation ">^d y :> T".
 Reserved Notation "x >=<^d y" (at level 70, no associativity).
 Reserved Notation ">=<^d y" (at level 35).
-Reserved Notation ">=<^d y :> T" (at level 35, y at next level).
+Reserved Notation ">=<^d y :> T".
 Reserved Notation "x ><^d y" (at level 70, no associativity).
 Reserved Notation "><^d x" (at level 35).
-Reserved Notation "><^d y :> T" (at level 35, y at next level).
+Reserved Notation "><^d y :> T".
 
-Reserved Notation "x <=^d y <=^d z" (at level 70, y, z at next level).
-Reserved Notation "x <^d y <=^d z" (at level 70, y, z at next level).
-Reserved Notation "x <=^d y <^d z" (at level 70, y, z at next level).
-Reserved Notation "x <^d y <^d z" (at level 70, y, z at next level).
-Reserved Notation "x <=^d y ?= 'iff' c" (at level 70, y, c at next level,
+Reserved Notation "x <=^d y <=^d z" (z at next level).
+Reserved Notation "x <^d y <=^d z" (z at next level).
+Reserved Notation "x <=^d y <^d z" (z at next level).
+Reserved Notation "x <^d y <^d z" (z at next level).
+Reserved Notation "x <=^d y ?= 'iff' c" (c at next level,
   format "x '[hv'  <=^d  y '/'  ?=  'iff'  c ']'").
-Reserved Notation "x <=^d y ?= 'iff' c :> T" (at level 70, y, c at next level,
+Reserved Notation "x <=^d y ?= 'iff' c :> T" (c at next level,
   format "x '[hv'  <=^d  y '/'  ?=  'iff'  c  :> T ']'").
-Reserved Notation "x <^d y ?<= 'if' c" (at level 70, y, c at next level,
+Reserved Notation "x <^d y ?<= 'if' c" (c at next level,
   format "x '[hv'  <^d  y '/'  ?<=  'if'  c ']'").
-Reserved Notation "x <^d y ?<= 'if' c :> T" (at level 70, y, c at next level,
+Reserved Notation "x <^d y ?<= 'if' c :> T" (c at next level,
   format "x '[hv'  <^d  y '/'  ?<=  'if'  c  :> T ']'").
 
 Reserved Notation "\bot^d".
