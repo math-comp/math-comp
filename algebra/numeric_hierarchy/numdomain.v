@@ -54,7 +54,11 @@ Import orderedzmod.Num orderedring.Num.
 
 Module Num.
 
-HB.mixin Record Zmodule_isSemiNormed (R : POrderZmodule.type) M
+(**************)
+(* STRUCTURES *)
+(**************)
+
+HB.mixin Record Zmodule_isSemiNormed (R : porderZmodType) M
          & GRing.Zmodule M := {
   norm : M -> R;
   ler_normD : forall x y, norm (x + y) <= norm x + norm y;
@@ -67,7 +71,7 @@ HB.structure Definition SemiNormedZmodule (R : porderZmodType) :=
   { M of Zmodule_isSemiNormed R M & GRing.Zmodule M }.
 
 HB.mixin Record SemiNormedZmodule_isPositiveDefinite
-    (R : POrderZmodule.type) M & @SemiNormedZmodule R M := {
+    (R : porderZmodType) M & @SemiNormedZmodule R M := {
   normr0_eq0 : forall x : M, norm x = 0 -> x = 0;
 }.
 
@@ -81,138 +85,43 @@ HB.mixin Record Zmodule_isSubNormed (R : porderZmodType) (M : normedZmodType R)
   norm_valE : forall x : U, norm ((val : U -> M) x) = norm x
 }.
 
+Module NormedZmoduleExports.
+Bind Scope ring_scope with NormedZmodule.sort.
+End NormedZmoduleExports.
+HB.export NormedZmoduleExports.
+
 #[short(type="subNormedZmodType")]
 HB.structure Definition SubNormedZmodule (R : porderZmodType)
     (M : normedZmodType R) (S : pred M) :=
   { U of SubChoice M S U & Num.NormedZmodule R U & GRing.SubZmodule M S U
        & Zmodule_isSubNormed R M S U }.
 
-HB.factory Record Zmodule_isNormed (R : porderZmodType) M
-         & GRing.Zmodule M := {
-  norm : M -> R;
-  ler_normD : forall x y, norm (x + y) <= norm x + norm y;
-  normr0_eq0 : forall x, norm x = 0 -> x = 0;
-  normrMn : forall x n, norm (x *+ n) = norm x *+ n;
-  normrN : forall x, norm (- x) = norm x;
-}.
-HB.builders Context (R : POrderZmodule.type) M & Zmodule_isNormed R M.
-  HB.instance Definition _ :=
-    Zmodule_isSemiNormed.Build R M ler_normD normrMn normrN.
-  HB.instance Definition _ :=
-    SemiNormedZmodule_isPositiveDefinite.Build R M normr0_eq0.
-HB.end.
-
-Module NormedZmoduleExports.
-Bind Scope ring_scope with NormedZmodule.sort.
-(* Notation "[ 'normedZmodType' R 'of' T 'for' cT ]" :=
-  (@clone _ (Phant R) T cT _ idfun)
-  (format "[ 'normedZmodType'  R  'of'  T  'for'  cT ]") :
-  form_scope.
-Notation "[ 'normedZmodType' R 'of' T ]" := (@clone _ (Phant R) T _ _ id)
-  (format "[ 'normedZmodType'  R  'of'  T ]") : form_scope. *)
-End NormedZmoduleExports.
-HB.export NormedZmoduleExports.
-
 HB.structure Definition POrderSemiNormedZmodule (R : porderZmodType) :=
   { M of POrderZmodule M & Zmodule_isSemiNormed R M}.
 
 HB.structure Definition POrderNormedZmodule (R : porderZmodType) :=
-  { M of POrderZmodule M & Zmodule_isNormed R M}.
+  { M of POrderZmodule M & Zmodule_isSemiNormed R M &
+      SemiNormedZmodule_isPositiveDefinite R M }.
 
 HB.structure Definition POrderedSemiNormedZmodule (R : porderZmodType) :=
   { M of POrderedZmodule M & Zmodule_isSemiNormed R M}.
 
 HB.structure Definition POrderedNormedZmodule (R : porderZmodType) :=
-  { M of POrderedZmodule M & Zmodule_isNormed R M}.
+  { M of POrderedZmodule M & Zmodule_isSemiNormed R M &
+      SemiNormedZmodule_isPositiveDefinite R M }.
 
-HB.mixin Record NumZmod_isNumRing R & GRing.NzRing R & POrderZmodule R
-  & NormedZmodule (POrderZmodule.clone R _) R := {
- addr_gt0 : forall x y : R, 0 < x -> 0 < y -> 0 < (x + y);
- ger_leVge : forall x y : R, 0 <= x -> 0 <= y -> (x <= y) || (y <= x);
- normrM : {morph (norm : R -> R) : x y / x * y};
- ler_def : forall x y : R, (x <= y) = (norm (y - x) == (y - x));
+HB.mixin Record NumPOrderedIntegralDomain_isNumRing R
+  & NumPOrderedIntegralDomain R & NormedZmodule (POrderZmodule.clone R _) R := {
+  normrM : {morph (norm : R -> R) : x y / x * y};
+  ler_def : forall x y : R, (x <= y) = (norm (y - x) == (y - x));
 }.
 
 #[short(type="numDomainType")]
 HB.structure Definition NumDomain := { R of
   NumPOrderedIntegralDomain R &
   NormedZmodule (POrderZmodule.clone R _) R &
-  NumZmod_isNumRing R
+  NumPOrderedIntegralDomain_isNumRing R
 }.
-Arguments addr_gt0 {_} [x y] : rename.
-Arguments ger_leVge {_} [x y] : rename.
-
-HB.factory Record isNumRing R & GRing.NzRing R & POrderZmodule R
-  & GRing.IntegralDomain R
-  & NormedZmodule (POrderZmodule.clone R _) R := {
- addr_gt0 : forall x y : R, 0 < x -> 0 < y -> 0 < (x + y);
- ger_leVge : forall x y : R, 0 <= x -> 0 <= y -> (x <= y) || (y <= x);
- normrM : {morph (norm : R -> R) : x y / x * y};
- ler_def : forall x y : R, (x <= y) = (norm (y - x) == (y - x));
-}.
-HB.builders Context R & isNumRing R.
-
-Fact ler_wD2l (x : R) : {homo +%R x : y z / y <= z}.
-Proof. by move=> y z; rewrite !ler_def ![_ + z]addrC addrKA. Qed.
-
-HB.instance Definition _ := Add_isHomo.Build R ler_wD2l.
-
-Fact real_nmod_closed : nmod_closed (@Num.real R).
-Proof.
-split=> [|x y Rx Ry]; first by rewrite realE lexx.
-without loss{Rx} x_ge0: x y Ry / 0 <= x.
-  case/orP: Rx => [? | x_le0]; first exact.
-  by rewrite -rpredN opprD; apply; rewrite ?rpredN ?oppr_ge0.
-case/orP: Ry => [y_ge0 | y_le0]; first by rewrite realE -nnegrE rpredD.
-by rewrite realE -[y]opprK orbC -oppr_ge0 opprB !subr_ge0 ger_leVge ?oppr_ge0.
-Qed.
-HB.instance Definition _ := GRing.isAddClosed.Build R Num.real
-  real_nmod_closed.
-
-Fact comparabler_trans : transitive (Num.comparable : rel R).
-Proof.
-move=> y x z; rewrite !comparablerE => xBy_real yBz_real.
-by have := rpredD xBy_real yBz_real; rewrite addrA addrNK.
-Qed.
-
-HB.instance Definition _ :=
-  POrderedZmodule_hasTransCmp.Build R comparabler_trans.
-
-Fact ler01 : 0 <= 1 :> R.
-Proof.
-have n1_nz: norm (1 : R) != 0.
-  by apply: contraNneq (@oner_neq0 R) => /normr0_eq0->.
-by rewrite ler_def subr0 -(inj_eq (mulfI n1_nz)) -normrM !mulr1.
-Qed.
-
-Fact mulr_ge0 (x y : R) : 0 <= x -> 0 <= y -> 0 <= x * y.
-Proof. by rewrite !ler_def !subr0 normrM => /eqP-> /eqP->. Qed.
-
-HB.instance Definition _ := Ring_isPOrdered.Build R ler01 mulr_ge0.
-
-Fact mulr_gt0 (x y : R) : 0 < x -> 0 < y -> 0 < x * y.
-Proof.
-rewrite !lt_def => /andP[x0 x_ge0] /andP[y0 y_ge0].
-by rewrite mulr_ge0 ?mulf_neq0.
-Qed.
-
-HB.instance Definition _ := POrderRing_isStrictPOrdered.Build R mulr_gt0.
-
-Let realMr (x y : R) : x != 0 -> x \is real -> (x * y \is real) = (y \is real).
-Proof.
-rewrite !realE !ler_def !subr0 !add0r !normrN normrM => x0 /orP[] /eqP->.
-- by rewrite -mulrN !(inj_eq (mulfI x0)).
-- by rewrite mulNr eqr_oppLR eqr_opp -mulrN !(inj_eq (mulfI x0)) orbC.
-Qed.
-
-Let realrM (x y : R) : y != 0 -> y \is real -> (x * y \is real) = (x \is real).
-Proof. by rewrite mulrC; exact: realMr. Qed.
-
-HB.instance Definition _ := Ring_hasNumMul.Build R realMr realrM.
-
-HB.instance Definition _ :=
-  NumZmod_isNumRing.Build R addr_gt0 ger_leVge normrM ler_def.
-HB.end.
 
 Module NumDomainExports.
 Bind Scope ring_scope with NumDomain.sort.
@@ -243,6 +152,7 @@ Module Export Syntax.
 Notation "`| x |" := (norm x) : ring_scope.
 
 End Syntax.
+HB.export Syntax.
 
 Section ExtensionAxioms.
 
@@ -258,30 +168,61 @@ Definition real_closed_axiom : Prop :=
 
 End ExtensionAxioms.
 
-(* The rest of the numbers interface hierarchy. *)
+(**********)
+(* THEORY *)
+(**********)
 
 Module Export Theory.
 
 Export Num.Theory.
 
+Section SemiNormedZmoduleTheory.
+
+Context (R : porderZmodType) (V : semiNormedZmodType R).
+Implicit Types (v w : V) (n : nat).
+
+(* Lemmas from the signature (reexported). *)
+Definition ler_normD v w : `|v + w| <= `|v| + `|w| := ler_normD v w.
+Definition normrMn v n : `|v *+ n| = `|v| *+ n := normrMn v n.
+Definition normrN v : `|- v| = `|v| := normrN v.
+
+Lemma normr0 : `|0 : V| = 0.
+Proof. by rewrite -(mulr0n 0) normrMn mulr0n. Qed.
+
+Lemma distrC v w : `|v - w| = `|w - v|.
+Proof. by rewrite -opprB normrN. Qed.
+
+Lemma gtr0_norm_neq0 v : `|v| > 0 -> (v != 0).
+Proof. by apply: contra_ltN => /eqP->; rewrite normr0. Qed.
+
+Lemma gtr0_norm_eq0F v : `|v| > 0 -> (v == 0) = false.
+Proof. by move=> /gtr0_norm_neq0/negPf->. Qed.
+
+End SemiNormedZmoduleTheory.
+
+Section NormedZmoduleTheory.
+
+Context (R : porderZmodType) (V : normedZmodType R).
+Implicit Types (v w : V).
+
+(* Lemmas from the signature (reexported). *)
+Definition normr0_eq0 v : `|v| = 0 -> v = 0 := @normr0_eq0 R V v.
+
+Lemma normr0P v : reflect (`|v| = 0) (v == 0).
+Proof. by apply: (iffP eqP)=> [->|/normr0_eq0 //]; apply: normr0. Qed.
+
+Definition normr_eq0 v := sameP (`|v| =P 0) (normr0P v).
+
+End NormedZmoduleTheory.
+
 Section NumIntegralDomainTheory.
 
 Variable R : numDomainType.
-Implicit Types (V : semiNormedZmodType R) (x y z t : R).
-Implicit Types (W : normedZmodType R).
+Implicit Types (x y z t : R).
 
 (* Lemmas from the signature (reexported). *)
-
-Definition ler_normD V (x y : V) : `|x + y| <= `|x| + `|y| :=
-  ler_normD x y.
-Definition addr_gt0 x y : 0 < x -> 0 < y -> 0 < x + y := @addr_gt0 R x y.
-Definition normr0_eq0 W (x : W) : `|x| = 0 -> x = 0 := @normr0_eq0 R W x.
-Definition ger_leVge x y : 0 <= x -> 0 <= y -> (x <= y) || (y <= x) :=
-  @ger_leVge R x y.
 Definition normrM : {morph norm : x y / (x : R) * y} := @normrM R.
 Definition ler_def x y : (x <= y) = (`|y - x| == y - x) := ler_def x y.
-Definition normrMn V (x : V) n : `|x *+ n| = `|x| *+ n := normrMn x n.
-Definition normrN V (x : V) : `|- x| = `|x| := normrN x.
 
 Lemma ger0_def x : (0 <= x) = (`|x| == x).
 Proof. by rewrite ler_def subr0. Qed.
@@ -322,29 +263,21 @@ Section SemiNormedZmoduleTheory.
 Variable V : semiNormedZmodType R.
 Implicit Types (v w : V).
 
-Lemma normr0 : `|0 : V| = 0.
-Proof. by rewrite -(mulr0n 0) normrMn mulr0n. Qed.
-
-Lemma distrC v w : `|v - w| = `|w - v|.
-Proof. by rewrite -opprB normrN. Qed.
-
 Lemma normr_id v : `| `|v| | = `|v|.
 Proof.
 have nz2: 2 != 0 :> R by rewrite pnatr_eq0.
 apply: (mulfI nz2); rewrite -{1}normr_nat -normrM mulr_natl mulr2n ger0_norm //.
-by rewrite -{2}normrN -normr0 -(subrr v) ler_normD.
+by rewrite -[X in _ + X]normrN -(normr0 V) -(subrr v) ler_normD.
 Qed.
 
 Lemma normr_ge0 v : 0 <= `|v|. Proof. by rewrite ger0_def normr_id. Qed.
 
+Lemma normr_nneg v : `|v| \is nneg. Proof. exact: normr_ge0. Qed.
+
+Lemma normr_real v : `|v| \is real. Proof. exact/ger0_real/normr_nneg. Qed.
+
 Lemma normr_lt0 v : (`|v| < 0) = false.
 Proof. by rewrite le_gtF// normr_ge0. Qed.
-
-Lemma gtr0_norm_neq0 v : `|v| > 0 -> (v != 0).
-Proof. by apply: contra_ltN => /eqP->; rewrite normr0. Qed.
-
-Lemma gtr0_norm_eq0F v : `|v| > 0 -> (v == 0) = false.
-Proof. by move=> /gtr0_norm_neq0/negPf->. Qed.
 
 End SemiNormedZmoduleTheory.
 
@@ -352,11 +285,6 @@ Section NormedZmoduleTheory.
 
 Variable V : normedZmodType R.
 Implicit Types (v w : V).
-
-Lemma normr0P v : reflect (`|v| = 0) (v == 0).
-Proof. by apply: (iffP eqP)=> [->|/normr0_eq0 //]; apply: normr0. Qed.
-
-Definition normr_eq0 v := sameP (`|v| =P 0) (normr0P v).
 
 Lemma normr_le0 v : (`|v| <= 0) = (v == 0).
 Proof. by rewrite -normr_eq0 eq_le normr_ge0 andbT. Qed.
@@ -404,11 +332,12 @@ Notation char_num := pchar_num (only parsing).
 
 Arguments normr_idP {R x}.
 Arguments normr0P {R V v}.
-#[global] Hint Extern 0 (is_true (0 <= norm _)) => apply: normr_ge0 : core.
-
-Lemma normr_nneg (R : numDomainType) (x : R) : `|x| \is Num.nneg.
-Proof. by rewrite qualifE /=. Qed.
-#[global] Hint Resolve normr_nneg : core.
+#[global] Hint Extern 0 (is_true (0 <= norm _)) =>
+  solve [apply: normr_ge0] : core.
+#[global] Hint Extern 0 (is_true (norm _ \is nneg)) =>
+  solve [apply: normr_nneg] : core.
+#[global] Hint Extern 0 (is_true (norm _ \is real)) =>
+  solve [apply: normr_real] : core.
 
 Section NumDomainOperationTheory.
 
@@ -546,9 +475,6 @@ Section NormedZmoduleTheory.
 Variable V : semiNormedZmodType R.
 Implicit Types (u v w : V).
 
-Lemma normr_real v : `|v| \is real. Proof. by apply/ger0_real. Qed.
-Hint Resolve normr_real : core.
-
 Lemma ler_norm_sum I r (G : I -> V) (P : pred I):
   `|\sum_(i <- r | P i) G i| <= \sum_(i <- r | P i) `|G i|.
 Proof.
@@ -588,8 +514,6 @@ Proof. by move=> h; rewrite le_gtF //; apply/(le_trans h). Qed.
 Definition lter_nnormr := (ler_nnorml, ltr_nnorml).
 
 End NormedZmoduleTheory.
-
-Hint Extern 0 (is_true (norm _ \is real)) => apply: normr_real : core.
 
 Lemma real_ler_norml x y : x \is real -> (`|x| <= y) = (- y <= x <= y).
 Proof.
@@ -797,8 +721,6 @@ Qed.
 
 End NumDomainOperationTheory.
 
-#[global] Hint Resolve normr_real : core.
-
 Arguments real_ler_normlP {R x y}.
 Arguments real_ltr_normlP {R x y}.
 
@@ -852,8 +774,6 @@ Proof. by rewrite -real_normrEsign. Qed.
 
 End RealDomainTheory.
 
-#[global] Hint Resolve num_real : core.
-
 Section RealDomainOperations.
 
 Notation "[ 'arg' 'min_' ( i < i0 | P ) F ]" :=
@@ -880,8 +800,6 @@ Notation "[ 'arg' 'max_' ( i > i0 ) F ]" := [arg max_(i > i0 | true) F] :
 
 Variable R : realDomainType.
 Implicit Types x y z t : R.
-Let numR_real := @num_real R.
-Hint Resolve numR_real : core.
 
 Variant sgr_val x : R -> bool -> bool -> bool -> bool -> bool -> bool
   -> bool -> bool -> bool -> bool -> bool -> bool -> R -> Set :=
@@ -1055,6 +973,120 @@ End PolyBounds.
 End RealDomainOperations.
 End Theory.
 
+(*************)
+(* FACTORIES *)
+(*************)
+
+(* normedZmodType *)
+HB.factory Record Zmodule_isNormed (R : porderZmodType) M & GRing.Zmodule M := {
+  norm : M -> R;
+  ler_normD : forall x y, norm (x + y) <= norm x + norm y;
+  normr0_eq0 : forall x, norm x = 0 -> x = 0;
+  normrMn : forall x n, norm (x *+ n) = norm x *+ n;
+  normrN : forall x, norm (- x) = norm x;
+}.
+HB.builders Context (R : porderZmodType) M & Zmodule_isNormed R M.
+HB.instance Definition _ :=
+  Zmodule_isSemiNormed.Build R M ler_normD normrMn normrN.
+HB.instance Definition _ :=
+  SemiNormedZmodule_isPositiveDefinite.Build R M normr0_eq0.
+HB.end.
+
+(* numDomainType *)
+HB.factory Record NumZmodule_isNumRing R & GRing.IntegralDomain R
+  & NumZmodule R & NormedZmodule (POrderZmodule.clone R _) R := {
+  normrM : {morph (norm : R -> R) : x y / x * y};
+  ler_def : forall x y : R, (x <= y) = (norm (y - x) == (y - x));
+}.
+HB.builders Context R & NumZmodule_isNumRing R.
+
+Fact ler01 : 0 <= 1 :> R.
+Proof.
+have n1_nz: norm (1 : R) != 0.
+  by apply: contraNneq (@oner_neq0 R) => /normr0_eq0->.
+by rewrite ler_def subr0 -(inj_eq (mulfI n1_nz)) -normrM !mulr1.
+Qed.
+
+Fact mulr_ge0 (x y : R) : 0 <= x -> 0 <= y -> 0 <= x * y.
+Proof. by rewrite !ler_def !subr0 normrM => /eqP-> /eqP->. Qed.
+
+HB.instance Definition _ := Ring_isPOrdered.Build R ler01 mulr_ge0.
+
+Fact mulr_gt0 (x y : R) : 0 < x -> 0 < y -> 0 < x * y.
+Proof.
+rewrite !lt_def => /andP[x0 x_ge0] /andP[y0 y_ge0].
+by rewrite mulr_ge0 ?mulf_neq0.
+Qed.
+
+HB.instance Definition _ := POrderRing_isStrictPOrdered.Build R mulr_gt0.
+
+Fact realMr (x y : R) : x != 0 -> x \is real -> (x * y \is real) = (y \is real).
+Proof.
+rewrite !realE !ler_def !subr0 !add0r !normrN normrM => x0 /orP[] /eqP->.
+- by rewrite -mulrN !(inj_eq (mulfI x0)).
+- by rewrite mulNr eqr_oppLR eqr_opp -mulrN !(inj_eq (mulfI x0)) orbC.
+Qed.
+
+Fact realrM (x y : R) : y != 0 -> y \is real -> (x * y \is real) = (x \is real).
+Proof. by rewrite mulrC; exact: realMr. Qed.
+
+HB.instance Definition _ := Ring_hasNumMul.Build R realMr realrM.
+
+HB.instance Definition _ :=
+  NumPOrderedIntegralDomain_isNumRing.Build R normrM ler_def.
+HB.end.
+
+(* TODO: Rename to POrderZmodule_isNumRing? *)
+HB.factory Record isNumRing R & GRing.IntegralDomain R
+  & POrderZmodule R & NormedZmodule (POrderZmodule.clone R _) R := {
+  addr_gt0 : forall x y : R, 0 < x -> 0 < y -> 0 < (x + y);
+  ger_leVge : forall x y : R, 0 <= x -> 0 <= y -> (x <= y) || (y <= x);
+  normrM : {morph (norm : R -> R) : x y / x * y};
+  ler_def : forall x y : R, (x <= y) = (norm (y - x) == (y - x));
+}.
+HB.builders Context R & isNumRing R.
+
+Fact ler_wD2l (x : R) : {homo +%R x : y z / y <= z}.
+Proof. by move=> y z; rewrite !ler_def ![_ + z]addrC addrKA. Qed.
+
+HB.instance Definition _ := Add_isHomo.Build R ler_wD2l.
+
+Fact real_nmod_closed : nmod_closed (@Num.real R).
+Proof.
+split=> [|x y Rx Ry]; first by rewrite realE lexx.
+without loss{Rx} x_ge0: x y Ry / 0 <= x.
+  case/orP: Rx => [? | x_le0]; first exact.
+  by rewrite -rpredN opprD; apply; rewrite ?rpredN ?oppr_ge0.
+case/orP: Ry => [y_ge0 | y_le0]; first by rewrite realE -nnegrE rpredD.
+by rewrite realE -[y]opprK orbC -oppr_ge0 opprB !subr_ge0 ger_leVge ?oppr_ge0.
+Qed.
+HB.instance Definition _ := GRing.isAddClosed.Build R Num.real
+  real_nmod_closed.
+
+Fact comparabler_trans : transitive (Num.comparable : rel R).
+Proof.
+move=> y x z; rewrite !comparablerE => xBy_real yBz_real.
+by have := rpredD xBy_real yBz_real; rewrite addrA addrNK.
+Qed.
+
+HB.instance Definition _ :=
+  POrderedZmodule_hasTransCmp.Build R comparabler_trans.
+HB.instance Definition _ := NumZmodule_isNumRing.Build R normrM ler_def.
+HB.end.
+
+(* TODO: Deprecate *)
+HB.factory Record NumZmod_isNumRing R & GRing.IntegralDomain R
+  & NumZmodule R & NormedZmodule (POrderZmodule.clone R _) R := {
+  addr_gt0 : forall x y : R, 0 < x -> 0 < y -> 0 < (x + y);
+  ger_leVge : forall x y : R, 0 <= x -> 0 <= y -> (x <= y) || (y <= x);
+  normrM : {morph (norm : R -> R) : x y / x * y};
+  ler_def : forall x y : R, (x <= y) = (norm (y - x) == (y - x));
+}.
+HB.builders Context R & NumZmod_isNumRing R.
+HB.instance Definition _ := NumZmodule_isNumRing.Build R normrM ler_def.
+HB.end.
+(* /TODO *)
+
 HB.factory Record IntegralDomain_isNumRing R & GRing.IntegralDomain R := {
   Rle : rel R;
   Rlt : rel R;
@@ -1111,18 +1143,15 @@ HB.builders Context R & IntegralDomain_isNumRing R.
   Lemma le_def' x y : (x <= y) = (x == y) || (x < y).
   Proof. by rewrite lt_def; case: eqVneq => //= ->; rewrite lerr. Qed.
 
-  Lemma le_trans : transitive Rle.
-  Proof.
-  by move=> y x z; rewrite !le_def' => /predU1P [->|hxy] // /predU1P [<-|hyz];
-    rewrite ?hxy ?(lt_trans hxy hyz) orbT.
-  Qed.
+  HB.instance Definition _ :=
+    Order.LtLe_isPOrder.Build ring_display R le_def' ltrr lt_trans.
 
   Lemma normrMn x n : `|x *+ n| = `|x| *+ n.
   Proof.
   rewrite -mulr_natr -[RHS]mulr_natr normM.
   congr (_ * _); apply/eqP; rewrite -ge0_def.
   elim: n => [|n ih]; [exact: lerr | apply: (le_trans ih)].
-  by rewrite le_def -natrB // subSnn -[_%:R]subr0 -le_def mulr1n le01.
+  by rewrite /<=%O/= le_def -natrB // subSnn -[_%:R]subr0 -le_def mulr1n le01.
   Qed.
 
   Lemma normrN1 : `|-1| = 1 :> R.
@@ -1139,15 +1168,13 @@ HB.builders Context R & IntegralDomain_isNumRing R.
   Proof. by rewrite -mulN1r normM -[RHS]mul1r normrN1. Qed.
 
   HB.instance Definition _ :=
-    Order.LtLe_isPOrder.Build ring_display R le_def' ltrr lt_trans.
-
-  HB.instance Definition _ :=
     @Zmodule_isNormed.Build _ R norm normD norm_eq0 normrMn normrN.
 
   HB.instance Definition _ :=
     isNumRing.Build R addr_gt0 ger_total normM le_def.
 HB.end.
 
+(* realDomainType *)
 HB.factory Record NumDomain_isReal R & NumDomain R := {
   real : real_axiom R
 }.
@@ -1263,13 +1290,6 @@ HB.builders Context R & IntegralDomain_isLtReal R.
 
   Fact lt0N x : (- x < 0) = (0 < x).
   Proof. by rewrite -sub_gt0 add0r opprK. Qed.
-  Let leN_total x : 0 <= x \/ 0 <= - x.
-  Proof.
-  rewrite !le_def [_ == - x]eq_sym oppr_eq0 -[0 < - x]lt0N opprK.
-  apply/orP; case: (eqVneq x) => //=; exact: lt0_total.
-  Qed.
-
-  Let le00 : (0 <= 0). Proof. by rewrite le_def eqxx. Qed.
 
   Fact sub_ge0 x y : (0 <= y - x) = (x <= y).
   Proof. by rewrite !le_def eq_sym subr_eq0 eq_sym sub_gt0. Qed.
@@ -1286,57 +1306,25 @@ HB.builders Context R & IntegralDomain_isLtReal R.
   by case/predU1P=> [<-|y_gt0]; rewrite ?mulr0 ?eqxx ?lt0_mul // orbT.
   Qed.
 
-  Fact normM : {morph norm : x y / x * y}.
-  Proof.
-  move=> x y /=; wlog x_ge0 : x / 0 <= x.
-    by move=> IHx; case: (leN_total x) => /IHx//; rewrite mulNr !normN.
-  wlog y_ge0 : y / 0 <= y; last by rewrite ?ge0_norm ?le0_mul.
-  by move=> IHy; case: (leN_total y) => /IHy//; rewrite mulrN !normN.
-  Qed.
+  Fact le0_anti x : 0 <= x -> x <= 0 -> x = 0.
+  Proof. by rewrite !le_def; case: eqVneq => //= _ /lt0_ngt0 /[swap]->. Qed.
 
-  Fact le_normD x y : `|x + y| <= `|x| + `|y|.
+  Fact le0_total x : (0 <= x) || (x <= 0).
   Proof.
-  wlog x_ge0 : x y / 0 <= x.
-    by move=> IH; case: (leN_total x) => /IH// /(_ (- y)); rewrite -opprD !normN.
-  rewrite -sub_ge0 ge0_norm //; have [y_ge0 | ny_ge0] := leN_total y.
-    by rewrite !ge0_norm ?subrr ?le0_add.
-  rewrite -normN ge0_norm //; have [hxy|hxy] := leN_total (x + y).
-    by rewrite ge0_norm // [x - y]addrC addrKA le0_add.
-  by rewrite -normN ge0_norm // opprK addrCA addrNK le0_add.
-  Qed.
-
-  Fact eq0_norm x : `|x| = 0 -> x = 0.
-  Proof.
-  case: (leN_total x) => /ge0_norm => [-> // | Dnx nx0].
-  by rewrite -[x]opprK -Dnx normN nx0 oppr0.
-  Qed.
-
-  Fact le_def' x y : (x <= y) = (`|y - x| == y - x).
-  Proof.
-  wlog ->: x y / x = 0 by move/(_ 0 (y - x)); rewrite subr0 sub_ge0 => ->.
-  rewrite {x}subr0; apply/idP/eqP=> [/ge0_norm// | Dy].
-  by have [//| ny_ge0] := leN_total y; rewrite -Dy -normN ge0_norm.
+  by rewrite !le_def; case: (eqVneq x 0) => [->|]//=; apply: lt0_total.
   Qed.
 
   Fact lt_def x y : (x < y) = (y != x) && (x <= y).
   Proof.
   rewrite le_def; case: eqVneq => //= ->; rewrite -sub_gt0 subrr.
-  by apply/idP=> lt00; case/negP: (lt0_ngt0 lt00).
+  by apply/negP => /[dup] + /lt0_ngt0 => ->.
   Qed.
 
-  Fact le_total : total le.
-  Proof.
-  move=> x y; rewrite !le_def; have [->|] //= := eqVneq; rewrite -subr_eq0.
-  by move/lt0_total; rewrite -(sub_gt0 (x - y)) sub0r opprB !sub_gt0 orbC.
-  Qed.
+  HB.instance Definition _ := IntegralDomain_isLeReal.Build R
+    le0_add le0_mul le0_anti sub_ge0 le0_total normN ge0_norm lt_def.
 
-  HB.instance Definition _ := IntegralDomain_isNumRing.Build R
-    le_normD lt0_add eq0_norm (in2W le_total) normM le_def' lt_def.
-
-  HB.instance Definition _ := Order.POrder_isTotal.Build ring_display R
-    le_total.
 HB.end.
 
 Module Exports. HB.reexport. End Exports.
 End Num.
-Export Num.Exports Num.Syntax.
+Export Num.Exports.
