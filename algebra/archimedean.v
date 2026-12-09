@@ -19,6 +19,8 @@ From mathcomp Require Import numfield ssrint.
 (*                                                                            *)
 (* This file defines the following structures:                                *)
 (*                                                                            *)
+(*          ringDecIntType == ringType for which the property of being an     *)
+(*                            integer is decidable                            *)
 (*      archiNumDomainType == numDomainType with the Archimedean axiom        *)
 (*                            The HB class is called ArchiNumDomain.          *)
 (*       archiNumFieldType == numFieldType with the Archimedean axiom         *)
