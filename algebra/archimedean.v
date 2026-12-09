@@ -19,6 +19,8 @@ From mathcomp Require Import numfield ssrint.
 (*                                                                            *)
 (* This file defines the following structures:                                *)
 (*                                                                            *)
+(*          ringDecIntType == ringType for which the property of being an     *)
+(*                            integer is decidable                            *)
 (*      archiNumDomainType == numDomainType with the Archimedean axiom        *)
 (*                            The HB class is called ArchiNumDomain.          *)
 (*       archiNumFieldType == numFieldType with the Archimedean axiom         *)
@@ -54,24 +56,32 @@ Import Order.Theory GRing.Theory Num.Theory.
 Module Num.
 Import Num.Def.
 
+HB.mixin Record Ring_isRingDecInt R & GRing.Ring R := {
+  int_num_subdef : pred R ;
+  nat_num_subdef : pred R ;
+  int_num_subproof : forall x, reflect (exists z, x = z%:~R) (int_num_subdef x) ;
+  nat_num_subproof : forall x, reflect (exists n, x = n%:R) (nat_num_subdef x)
+}.
+
+#[short(type="ringDecIntType")]
+HB.structure Definition RingDecInt :=
+  { R of Ring_isRingDecInt R & GRing.Ring R }.
+
 (* TODO: rename to NumDomain_hasFloorCeilTruncn (MC 2.8 or later) *)
 HB.mixin Record NumDomain_hasFloorCeilTruncn_truncn_abs_floor
-  R & Num.NumDomain R := {
+  R & Num.NumDomain R & Ring_isRingDecInt R := {
   floor : R -> int;
   ceil  : R -> int;
   truncn : R -> nat;
-  int_num_subdef : pred R;
-  nat_num_subdef : pred R;
   floor_subproof : forall x, (floor x)%:~R <= num_to_real x < (floor x + 1)%:~R;
   ceil_subproof : forall x, ceil x = - floor (- x);
   truncn_subproof : forall x, truncn x = if 0 <= x then `|floor x|%N else 0%N;
-  int_num_subproof : forall x, reflect (exists n, x = n%:~R) (int_num_subdef x);
-  nat_num_subproof : forall x, reflect (exists n, x = n%:R) (nat_num_subdef x);
 }.
 
 #[short(type="archiNumDomainType")]
 HB.structure Definition ArchiNumDomain :=
-  { R of NumDomain_hasFloorCeilTruncn_truncn_abs_floor R & Num.NumDomain R }.
+  { R of NumDomain_hasFloorCeilTruncn_truncn_abs_floor R & Num.NumDomain R &
+         Ring_isRingDecInt R }.
 
 Module ArchiNumDomainExports.
 Bind Scope ring_scope with ArchiNumDomain.sort.
@@ -80,7 +90,8 @@ HB.export ArchiNumDomainExports.
 
 #[short(type="archiNumFieldType")]
 HB.structure Definition ArchiNumField :=
-  { R of NumDomain_hasFloorCeilTruncn_truncn_abs_floor R & Num.NumField R }.
+  { R of NumDomain_hasFloorCeilTruncn_truncn_abs_floor R & Num.NumField R &
+         Ring_isRingDecInt R }.
 
 Module ArchiNumFieldExports.
 Bind Scope ring_scope with ArchiNumField.sort.
@@ -89,7 +100,8 @@ HB.export ArchiNumFieldExports.
 
 #[short(type="archiClosedFieldType")]
 HB.structure Definition ArchiClosedField :=
-  { R of NumDomain_hasFloorCeilTruncn_truncn_abs_floor R & Num.ClosedField R }.
+  { R of NumDomain_hasFloorCeilTruncn_truncn_abs_floor R & Num.ClosedField R &
+         Ring_isRingDecInt R }.
 
 Module ArchiClosedFieldExports.
 Bind Scope ring_scope with ArchiClosedField.sort.
@@ -98,7 +110,8 @@ HB.export ArchiClosedFieldExports.
 
 #[short(type="archiRealDomainType")]
 HB.structure Definition ArchiRealDomain :=
-  { R of NumDomain_hasFloorCeilTruncn_truncn_abs_floor R & Num.RealDomain R }.
+  { R of NumDomain_hasFloorCeilTruncn_truncn_abs_floor R & Num.RealDomain R &
+         Ring_isRingDecInt R }.
 
 Module ArchiRealDomainExports.
 Bind Scope ring_scope with ArchiRealDomain.sort.
@@ -107,7 +120,8 @@ HB.export ArchiRealDomainExports.
 
 #[short(type="archiRealFieldType")]
 HB.structure Definition ArchiRealField :=
-  { R of NumDomain_hasFloorCeilTruncn_truncn_abs_floor R & Num.RealField R }.
+  { R of NumDomain_hasFloorCeilTruncn_truncn_abs_floor R & Num.RealField R &
+         Ring_isRingDecInt R }.
 
 Module ArchiRealFieldExports.
 Bind Scope ring_scope with ArchiRealField.sort.
@@ -117,7 +131,7 @@ HB.export ArchiRealFieldExports.
 #[short(type="archiRcfType")]
 HB.structure Definition ArchiRealClosedField :=
   { R of NumDomain_hasFloorCeilTruncn_truncn_abs_floor R
-    & Num.RealClosedField R }.
+    & Num.RealClosedField R & Ring_isRingDecInt R }.
 
 Module ArchiRealClosedFieldExports.
 Bind Scope ring_scope with ArchiRealClosedField.sort.
@@ -182,11 +196,13 @@ End intArchimedean.
 End intArchimedean.
 
 #[export]
-HB.instance Definition _ :=
-  @NumDomain_hasFloorCeilTruncn_truncn_abs_floor.Build int
-    id id _ xpredT nneg_num_pred
-    intArchimedean.floor_subproof (fun=> esym (opprK _))
-    intArchimedean.truncn_subproof intArchimedean.intrP intArchimedean.natrP.
+HB.instance Definition _ := @Ring_isRingDecInt.Build int
+  xpredT nneg_num_pred intArchimedean.intrP intArchimedean.natrP.
+
+#[export]
+HB.instance Definition _ := @NumDomain_hasFloorCeilTruncn_truncn_abs_floor.Build
+  int id id _ intArchimedean.floor_subproof (fun=> esym (opprK _))
+  intArchimedean.truncn_subproof.
 
 Module Import Theory.
 Export Num.Theory.
@@ -1162,11 +1178,12 @@ have []//= := comparableP x 0.
 - by move=> -> /andP[_]; rewrite ltr0z ltzD1; case: floor.
 Qed.
 
+HB.instance Definition _ := @Ring_isRingDecInt.Build R int_num_subdef
+  nat_num_subdef int_num_subproof nat_num_subproof.
+
 HB.instance Definition _ :=
-  @NumDomain_hasFloorCeilTruncn_truncn_abs_floor.Build R
-    floor ceil truncn int_num_subdef nat_num_subdef
-    floor_subproof' ceil_subproof truncn_subproof'
-    int_num_subproof nat_num_subproof.
+  @NumDomain_hasFloorCeilTruncn_truncn_abs_floor.Build R floor ceil truncn
+  floor_subproof' ceil_subproof truncn_subproof' .
 
 HB.end.
 
@@ -1246,9 +1263,11 @@ by apply: (iffP eqP) => [<-|[n ->]]; [exists (truncn x) | rewrite natrK].
 Qed.
 
 HB.instance Definition _ :=
+  @Ring_isRingDecInt.Build R int_num nat_num intrP natrP.
+
+HB.instance Definition _ :=
   @NumDomain_hasFloorCeilTruncn_truncn_abs_floor.Build R
-    floor _ truncn int_num nat_num
-    floor_subproof (fun=> erefl) truncnE intrP natrP.
+    floor _ truncn floor_subproof (fun=> erefl) truncnE.
 
 HB.end.
 
