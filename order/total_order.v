@@ -46,9 +46,6 @@ From mathcomp Require Import path fintype bigop finset preorder porder lattice.
 (*    [Order of U by <:] == orderType mixin for a subType whose base type is  *)
 (*                          an orderType                                      *)
 (*                                                                            *)
-(* The sequence lemmas le_bigmin2_seq and le_bigmax2_seq compare filtered     *)
-(* minima and maxima under pointwise comparison on the selected members.      *)
-(*                                                                            *)
 (* Acknowledgments: The files in this directory are based on prior work by    *)
 (* D. Dreyer, G. Gonthier, A. Nanevski, P-Y Strub, B. Ziliani                 *)
 (******************************************************************************)
@@ -742,14 +739,6 @@ Lemma eq_bigmax j P F : P j -> (forall i, P i -> x <= F i) ->
 Proof.
 by move=> Pi0 Hx; rewrite (bigmax_eq_arg Pi0) //; eexists=> //; case: arg_maxP.
 Qed.
-
-Lemma le_bigmin2 P F1 F2 : (forall i, P i -> F1 i <= F2 i) ->
-  \big[min/x]_(i | P i) F1 i <= \big[min/x]_(i | P i) F2 i.
-Proof. by move=> leF; apply: le_bigmin2_seq => i _; apply: leF. Qed.
-
-Lemma le_bigmax2 P F1 F2 : (forall i, P i -> F1 i <= F2 i) ->
-  \big[max/x]_(i | P i) F1 i <= \big[max/x]_(i | P i) F2 i.
-Proof. by move=> leF; apply: le_bigmax2_seq => i _; apply: leF. Qed.
 
 Lemma bigmaxUl (A B : {set I}) F :
   \big[max/x]_(i in A) F i <= \big[max/x]_(i in A :|: B) F i.
