@@ -592,6 +592,14 @@ Lemma bigmax_eq_id P F :
   (forall i, P i -> x >= F i) -> \big[max/x]_(i <- r | P i) F i = x.
 Proof. by move=> x_ge; apply: le_anti; rewrite bigmax_ge_id bigmax_le. Qed.
 
+Lemma le_bigmin2 P F1 F2 : (forall i, P i -> F1 i <= F2 i) ->
+  \big[min/x]_(i <- r | P i) F1 i <= \big[min/x]_(i <- r | P i) F2 i.
+Proof. by move=> leF; elim/big_rec2: _ => // i y z /leF; apply: le_min2. Qed.
+
+Lemma le_bigmax2 P F1 F2 : (forall i, P i -> F1 i <= F2 i) ->
+  \big[max/x]_(i <- r | P i) F1 i <= \big[max/x]_(i <- r | P i) F2 i.
+Proof. by move=> leF; elim/big_rec2: _ => // i y z /leF; apply: le_max2. Qed.
+
 End bigminmax_Type.
 
 Section bigminmax_eqType.
@@ -622,20 +630,18 @@ Lemma bigmax_sup_seq i0 P t F :
   i0 \in r -> P i0 -> t <= F i0 -> t <= \big[max/x]_(i <- r | P i) F i.
 Proof. by move=> ? ? ?; exact: le_trans (@le_bigmax_seq i0 _ _ _ _). Qed.
 
-Lemma le_bigmin2_seq P F1 F2 : {in r, forall i, P i -> F1 i <= F2 i} ->
+Lemma le_bigmin2_in P F1 F2 : {in r, forall i, P i -> F1 i <= F2 i} ->
   \big[min/x]_(i <- r | P i) F1 i <= \big[min/x]_(i <- r | P i) F2 i.
 Proof.
 move=> leF; rewrite big_seq_cond [leRHS]big_seq_cond.
-elim/big_ind2: _ => // [a b c d|i /andP[ir Pi]]; first exact: le_min2.
-exact: leF.
+by apply/le_bigmin2 => i /andP[]; apply: leF.
 Qed.
 
-Lemma le_bigmax2_seq P F1 F2 : {in r, forall i, P i -> F1 i <= F2 i} ->
+Lemma le_bigmax2_in P F1 F2 : {in r, forall i, P i -> F1 i <= F2 i} ->
   \big[max/x]_(i <- r | P i) F1 i <= \big[max/x]_(i <- r | P i) F2 i.
 Proof.
 move=> leF; rewrite big_seq_cond [leRHS]big_seq_cond.
-elim/big_ind2: _ => // [a b c d|i /andP[ir Pi]]; first exact: le_max2.
-exact: leF.
+by apply/le_bigmax2 => i /andP[]; apply: leF.
 Qed.
 
 End bigminmax_eqType.
