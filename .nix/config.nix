@@ -34,7 +34,6 @@ with builtins; with (import <nixpkgs> {}).lib;
 
   bundles = let
     master = [
-      "coq-bits"
       "coqeal"
       "coquelicot"
       "ExtLib"
@@ -44,9 +43,7 @@ with builtins; with (import <nixpkgs> {}).lib;
       "graph-theory"
       "interval"
       "mathcomp-abel"
-      "mathcomp-algebra-tactics"
       "mathcomp-analysis"
-      "mathcomp-apery"
       "mathcomp-bigenough"
       "mathcomp-classical"
       "mathcomp-finmap"
