@@ -146,8 +146,7 @@ Notation "x ^- n" := (Inv (Exp x n))
 Notation "[ ~ x1 , x2 , .. , xn ]" := (Comm .. (Comm x1 x2) .. xn)
   (in custom group_presentation, x1, x2, xn at level 100).
 Notation "x = y" := (Eq2 x y) (in custom group_presentation at level 70).
-Notation "x = y = z" := (Eq3 x y z) (in custom group_presentation at level 70,
-  y at next level).
+Notation "x = y = z" := (Eq3 x y z) (in custom group_presentation at level 70).
 Notation "r1 , r2 , .. , rn" := (And .. (And r1 r2) .. rn)
   (in custom group_presentation at level 200).
 Notation "( p )" := p (in custom group_presentation, p at level 200).
