@@ -1270,6 +1270,12 @@ Qed.
 Lemma exprNn x n : (- x) ^+ n = (-1) ^+ n * x ^+ n :> R.
 Proof. by rewrite -mulN1r exprMn_comm // /comm mulN1r mulrN mulr1. Qed.
 
+Lemma odd_exprN x n : ~~ odd n -> (- x) ^+ n = x ^+ n.
+Proof.
+move=> oddn; rewrite -mulN1r exprMn_comm//; first exact/commr_sym/commrN1.
+by rewrite -signr_odd (negbTE oddn) expr0 mul1r.
+Qed.
+
 Lemma sqrrN x : (- x) ^+ 2 = x ^+ 2. Proof. exact: mulrNN. Qed.
 
 Lemma sqrr_sign n : ((-1) ^+ n) ^+ 2 = 1 :> R.
@@ -4079,6 +4085,7 @@ Definition signrN := signrN.
 Definition signrE := signrE.
 Definition mulr_signM := mulr_signM.
 Definition exprNn := exprNn.
+Definition odd_exprN := odd_exprN.
 Definition sqrrN := sqrrN.
 Definition sqrr_sign := sqrr_sign.
 Definition signrMK := signrMK.
