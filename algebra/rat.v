@@ -814,10 +814,11 @@ Qed.
 End ratArchimedean.
 End ratArchimedean.
 
-HB.instance Definition _ :=
-  Num.NumDomain_hasFloorCeilTruncn_truncn_abs_floor.Build rat
-    ratArchimedean.floorP ratArchimedean.ceilP ratArchimedean.truncnP
-    ratArchimedean.intrP ratArchimedean.natrP.
+HB.instance Definition _ := Num.Ring_isDecIntRing.Build rat
+  ratArchimedean.intrP ratArchimedean.natrP.
+
+HB.instance Definition _ := Num.NumDomain_hasFloorCeilTruncnFromFloor.Build rat
+  ratArchimedean.floorP ratArchimedean.ceilP ratArchimedean.truncnP.
 
 Lemma floorErat (x : rat) : Num.floor x = (numq x %/ denq x)%Z.
 Proof. by []. Qed.

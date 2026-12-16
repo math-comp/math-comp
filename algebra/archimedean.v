@@ -19,6 +19,9 @@ From mathcomp Require Import numfield ssrint.
 (*                                                                            *)
 (* This file defines the following structures:                                *)
 (*                                                                            *)
+(*          decIntRingType == ringType for which the property of being an     *)
+(*                            integer is decidable                            *)
+(*                            The HB class is called DecIntRing.              *)
 (*      archiNumDomainType == numDomainType with the Archimedean axiom        *)
 (*                            The HB class is called ArchiNumDomain.          *)
 (*       archiNumFieldType == numFieldType with the Archimedean axiom         *)
@@ -54,8 +57,34 @@ Import Order.Theory GRing.Theory Num.Theory.
 Module Num.
 Import Num.Def.
 
-(* TODO: rename to NumDomain_hasFloorCeilTruncn (MC 2.8 or later) *)
-HB.mixin Record NumDomain_hasFloorCeilTruncn_truncn_abs_floor
+HB.mixin Record Ring_isDecIntRing R & GRing.Ring R := {
+  int_num_subdef : pred R;
+  nat_num_subdef : pred R;
+  int_num_subproof : forall x, reflect (exists z, x = z%:~R) (int_num_subdef x);
+  nat_num_subproof : forall x, reflect (exists n, x = n%:R) (nat_num_subdef x)
+}.
+
+#[short(type="decIntRingType")]
+HB.structure Definition DecIntRing :=
+  { R of Ring_isDecIntRing R & GRing.Ring R }.
+
+(* TODO: rename to NumDomain_hasFloorCeilTruncn once the deprecated
+   notation NumDomain_hasFloorCeilTruncn is removed (in MC 2.8.0 or later) *)
+HB.mixin Record NumDomain_hasFloorCeilTruncnFromFloor R & Num.NumDomain R := {
+  floor : R -> int;
+  ceil  : R -> int;
+  truncn : R -> nat;
+  floor_subproof : forall x, (floor x)%:~R <= num_to_real x < (floor x + 1)%:~R;
+  ceil_subproof : forall x, ceil x = - floor (- x);
+  truncn_subproof : forall x, truncn x = if 0 <= x then `|floor x|%N else 0%N;
+}.
+
+#[short(type="archiNumDomainType")]
+HB.structure Definition ArchiNumDomain :=
+  { R of NumDomain_hasFloorCeilTruncnFromFloor R & Num.NumDomain R &
+         Ring_isDecIntRing R }.
+
+HB.factory Record NumDomain_hasFloorCeilTruncn_truncn_abs_floor
   R & Num.NumDomain R := {
   floor : R -> int;
   ceil  : R -> int;
@@ -69,9 +98,15 @@ HB.mixin Record NumDomain_hasFloorCeilTruncn_truncn_abs_floor
   nat_num_subproof : forall x, reflect (exists n, x = n%:R) (nat_num_subdef x);
 }.
 
-#[short(type="archiNumDomainType")]
-HB.structure Definition ArchiNumDomain :=
-  { R of NumDomain_hasFloorCeilTruncn_truncn_abs_floor R & Num.NumDomain R }.
+HB.builders Context R & NumDomain_hasFloorCeilTruncn_truncn_abs_floor R.
+
+HB.instance Definition _ := @Ring_isDecIntRing.Build R int_num_subdef
+  nat_num_subdef int_num_subproof nat_num_subproof.
+
+HB.instance Definition _ := @NumDomain_hasFloorCeilTruncnFromFloor.Build R floor
+  ceil truncn floor_subproof ceil_subproof truncn_subproof.
+
+HB.end.
 
 Module ArchiNumDomainExports.
 Bind Scope ring_scope with ArchiNumDomain.sort.
@@ -80,7 +115,8 @@ HB.export ArchiNumDomainExports.
 
 #[short(type="archiNumFieldType")]
 HB.structure Definition ArchiNumField :=
-  { R of NumDomain_hasFloorCeilTruncn_truncn_abs_floor R & Num.NumField R }.
+  { R of NumDomain_hasFloorCeilTruncnFromFloor R & Num.NumField R &
+         Ring_isDecIntRing R }.
 
 Module ArchiNumFieldExports.
 Bind Scope ring_scope with ArchiNumField.sort.
@@ -89,7 +125,8 @@ HB.export ArchiNumFieldExports.
 
 #[short(type="archiClosedFieldType")]
 HB.structure Definition ArchiClosedField :=
-  { R of NumDomain_hasFloorCeilTruncn_truncn_abs_floor R & Num.ClosedField R }.
+  { R of NumDomain_hasFloorCeilTruncnFromFloor R & Num.ClosedField R &
+         Ring_isDecIntRing R }.
 
 Module ArchiClosedFieldExports.
 Bind Scope ring_scope with ArchiClosedField.sort.
@@ -98,7 +135,8 @@ HB.export ArchiClosedFieldExports.
 
 #[short(type="archiRealDomainType")]
 HB.structure Definition ArchiRealDomain :=
-  { R of NumDomain_hasFloorCeilTruncn_truncn_abs_floor R & Num.RealDomain R }.
+  { R of NumDomain_hasFloorCeilTruncnFromFloor R & Num.RealDomain R &
+         Ring_isDecIntRing R }.
 
 Module ArchiRealDomainExports.
 Bind Scope ring_scope with ArchiRealDomain.sort.
@@ -107,7 +145,8 @@ HB.export ArchiRealDomainExports.
 
 #[short(type="archiRealFieldType")]
 HB.structure Definition ArchiRealField :=
-  { R of NumDomain_hasFloorCeilTruncn_truncn_abs_floor R & Num.RealField R }.
+  { R of NumDomain_hasFloorCeilTruncnFromFloor R & Num.RealField R &
+         Ring_isDecIntRing R }.
 
 Module ArchiRealFieldExports.
 Bind Scope ring_scope with ArchiRealField.sort.
@@ -116,8 +155,8 @@ HB.export ArchiRealFieldExports.
 
 #[short(type="archiRcfType")]
 HB.structure Definition ArchiRealClosedField :=
-  { R of NumDomain_hasFloorCeilTruncn_truncn_abs_floor R
-    & Num.RealClosedField R }.
+  { R of NumDomain_hasFloorCeilTruncnFromFloor R
+    & Num.RealClosedField R & Ring_isDecIntRing R }.
 
 Module ArchiRealClosedFieldExports.
 Bind Scope ring_scope with ArchiRealClosedField.sort.
@@ -125,11 +164,12 @@ End ArchiRealClosedFieldExports.
 HB.export ArchiRealClosedFieldExports.
 
 Section Def.
-Context {R : archiNumDomainType}.
 
-Definition nat_num : qualifier 1 R := [qualify a x : R | nat_num_subdef x].
-Definition int_num : qualifier 1 R := [qualify a x : R | int_num_subdef x].
-Definition bound (x : R) := (truncn `|x|).+1.
+Definition nat_num {R : decIntRingType} : qualifier 1 R :=
+  [qualify a x : R | nat_num_subdef x].
+Definition int_num {R : decIntRingType} : qualifier 1 R :=
+  [qualify a x : R | int_num_subdef x].
+Definition bound {R : archiNumDomainType} (x : R) := (truncn `|x|).+1.
 
 End Def.
 
@@ -182,31 +222,24 @@ End intArchimedean.
 End intArchimedean.
 
 #[export]
-HB.instance Definition _ :=
-  @NumDomain_hasFloorCeilTruncn_truncn_abs_floor.Build int
-    id id _ xpredT nneg_num_pred
-    intArchimedean.floor_subproof (fun=> esym (opprK _))
-    intArchimedean.truncn_subproof intArchimedean.intrP intArchimedean.natrP.
+HB.instance Definition _ := @Ring_isDecIntRing.Build int
+  xpredT nneg_num_pred intArchimedean.intrP intArchimedean.natrP.
+
+#[export]
+HB.instance Definition _ := @NumDomain_hasFloorCeilTruncnFromFloor.Build
+  int id id _ intArchimedean.floor_subproof (fun=> esym (opprK _))
+  intArchimedean.truncn_subproof.
 
 Module Import Theory.
 Export Num.Theory.
 
-Section ArchiNumDomainTheory.
+Section DecIntRingTypeTheory.
 
-Variable R : archiNumDomainType.
+Variable R : decIntRingType.
 Implicit Types x y z : R.
 
-Local Notation truncn := (@truncn R).
-Local Notation floor := (@floor R).
-Local Notation ceil := (@ceil R).
 Local Notation nat_num := (@Def.nat_num R).
 Local Notation int_num := (@Def.int_num R).
-
-Lemma floorNceil x : floor x = - ceil (- x).
-Proof. by rewrite ceil_subproof !opprK. Qed.
-
-Lemma ceilNfloor x : ceil x = - floor (- x).
-Proof. exact: ceil_subproof. Qed.
 
 Lemma natrP x : reflect (exists n, x = n%:R) (x \is a nat_num).
 Proof. exact: nat_num_subproof. Qed.
@@ -248,14 +281,8 @@ Qed.
 HB.instance Definition _ := GRing.isSemiringClosed.Build R nat_num_subdef
   nat_num_semiring.
 
-Lemma Rreal_nat : {subset nat_num <= real_num}.
-Proof. exact: rpred_nat_num. Qed.
-
 Lemma intr_nat : {subset nat_num <= int_num}.
 Proof. by move=> _ /natrP[n ->]; rewrite pmulrn intr_int. Qed.
-
-Lemma Rreal_int : {subset int_num <= real_num}.
-Proof. exact: rpred_int_num. Qed.
 
 Lemma intrE x : (x \is a int_num) = (x \is a nat_num) || (- x \is a nat_num).
 Proof.
@@ -267,6 +294,42 @@ Qed.
 Lemma natr_int n : n%:R \is a int_num.
 Proof. by rewrite intrE natr_nat. Qed.
 #[local] Hint Resolve natr_int : core.
+
+Lemma natr_exp x n : x \is a nat_num -> x ^+ n \is a nat_num.
+Proof.
+by move=> /natrP[k ->{x}]; rewrite -natrX; apply/natrP; exists (k ^ n)%N.
+Qed.
+
+Lemma natr_exp_even x n : ~~ odd n -> x \is a int_num -> x ^+ n \is a nat_num.
+Proof.
+move=> oddn; rewrite intrE => /orP[|xn]; first exact: natr_exp.
+by rewrite -odd_exprN// natr_exp.
+Qed.
+
+End DecIntRingTypeTheory.
+
+Section ArchiNumDomainTheory.
+
+Variable R : archiNumDomainType.
+Implicit Types x y z : R.
+
+Local Notation truncn := (@truncn R).
+Local Notation floor := (@floor R).
+Local Notation ceil := (@ceil R).
+Local Notation nat_num := (@Def.nat_num R).
+Local Notation int_num := (@Def.int_num R).
+
+Lemma floorNceil x : floor x = - ceil (- x).
+Proof. by rewrite ceil_subproof !opprK. Qed.
+
+Lemma ceilNfloor x : ceil x = - floor (- x).
+Proof. exact: ceil_subproof. Qed.
+
+Lemma Rreal_nat : {subset nat_num <= real_num}.
+Proof. exact: rpred_nat_num. Qed.
+
+Lemma Rreal_int : {subset int_num <= real_num}.
+Proof. exact: rpred_int_num. Qed.
 
 Lemma intr_normK x : x \is a int_num -> `|x| ^+ 2 = x ^+ 2.
 Proof. by move/Rreal_int/real_normK. Qed.
@@ -297,12 +360,6 @@ Proof. by move/Rreal_int/realEsign. Qed.
 
 Lemma norm_natr x : x \is a nat_num -> `|x| = x.
 Proof. by move/natr_ge0/ger0_norm. Qed.
-
-Lemma natr_exp_even x n : ~~ odd n -> x \is a int_num -> x ^+ n \is a nat_num.
-Proof.
-move=> n_oddF x_intr.
-by rewrite natrEint rpredX //= real_exprn_even_ge0 // Rreal_int.
-Qed.
 
 Lemma norm_intr_ge1 x : x \is a int_num -> x != 0 -> 1 <= `|x|.
 Proof.
@@ -1162,11 +1219,12 @@ have []//= := comparableP x 0.
 - by move=> -> /andP[_]; rewrite ltr0z ltzD1; case: floor.
 Qed.
 
+HB.instance Definition _ := @Ring_isDecIntRing.Build R int_num_subdef
+  nat_num_subdef int_num_subproof nat_num_subproof.
+
 HB.instance Definition _ :=
-  @NumDomain_hasFloorCeilTruncn_truncn_abs_floor.Build R
-    floor ceil truncn int_num_subdef nat_num_subdef
-    floor_subproof' ceil_subproof truncn_subproof'
-    int_num_subproof nat_num_subproof.
+  @NumDomain_hasFloorCeilTruncnFromFloor.Build R floor ceil truncn
+    floor_subproof' ceil_subproof truncn_subproof'.
 
 HB.end.
 
@@ -1246,9 +1304,10 @@ by apply: (iffP eqP) => [<-|[n ->]]; [exists (truncn x) | rewrite natrK].
 Qed.
 
 HB.instance Definition _ :=
-  @NumDomain_hasFloorCeilTruncn_truncn_abs_floor.Build R
-    floor _ truncn int_num nat_num
-    floor_subproof (fun=> erefl) truncnE intrP natrP.
+  @Ring_isDecIntRing.Build R int_num nat_num intrP natrP.
+
+HB.instance Definition _ := @NumDomain_hasFloorCeilTruncnFromFloor.Build R
+  floor _ truncn floor_subproof (fun=> erefl) truncnE.
 
 HB.end.
 
