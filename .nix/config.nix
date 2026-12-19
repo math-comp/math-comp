@@ -55,7 +55,6 @@ with builtins; with (import <nixpkgs> {}).lib;
       "odd-order"
       "QuickChick"
       "reglang"
-      "simple-io"
       "mathcomp-tarjan"
       "deriving"
       "extructures"
@@ -74,6 +73,8 @@ with builtins; with (import <nixpkgs> {}).lib;
       libvalidsdp.job = false;
       relation-algebra.job = false;
       validsdp.job = false;
+      vcfloat.job = false;
+      VSTlib.job = false;
       wasmcert.job = false;
       # To add an overlay applying to all bundles,
       # add below a line like
@@ -105,6 +106,7 @@ with builtins; with (import <nixpkgs> {}).lib;
       paco.job = false;  # only for jasmin
       ITree.override.version = "master";  # for jasmin
       ITree.job = false;  # only for jasmin
+      simple-io.override.version = "master";  # for QuickChick
     };
     "rocq-9.3".rocqPackages = common-bundles // {
       rocq-core.override.version = "9.3";
