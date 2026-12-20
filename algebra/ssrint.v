@@ -982,7 +982,7 @@ End MorphTheory.
 
 Arguments intr_inj {R} [x1 x2].
 
-Definition exprz (R : unitRingType) (x : R) (n : int) :=
+Definition exprz (R : unitSemiRingType) (x : R) (n : int) :=
   match n with
     | Posz n => x ^+ n
     | Negz n => x ^- (n.+1)

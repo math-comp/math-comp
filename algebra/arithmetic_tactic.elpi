@@ -8,7 +8,7 @@ type carrier
   term ->        % zmodType
   term ->        % semiRingType
   term ->        % ringType
-  term ->        % unitRingType
+  term ->        % unitSemiRingType
   option term -> % fieldType
   term ->        % realDomainType
   option term -> % realFieldType
@@ -51,12 +51,12 @@ mk-carrier Ty (carrier Ty EQ PO U V SR R UR F' RD RF') Env :- std.do! [
                  "Cannot find a declared semiRingType",
   std.assert-ok! (coq.unify-eq Ty {{ GRing.Ring.sort lp:R }})
                  "Cannot find a declared ringType",
-  std.assert-ok! (coq.unify-eq Ty {{ GRing.UnitRing.sort lp:UR }})
-                 "Cannot find a declared unitRingType",
+  std.assert-ok! (coq.unify-eq Ty {{ GRing.UnitSemiRing.sort lp:UR }})
+                 "Cannot find a declared unitSemiRingType",
   std.assert-ok! (coq.unify-eq Ty {{ Num.RealDomain.sort lp:RD }})
                  "Cannot find a declared realDomainType",
   Env' = [push-inv, target-nmodule U, target-semiring SR,
-          target-zmodule V, target-unitring UR,
+          target-zmodule V, target-unitsemiring UR,
           (pi C C' In OutM Out VM\
              quote.exprw C In OutM Out VM :- !,
                carrier->rmorphism C C', quote.ring ff C' In OutM Out VM)],
