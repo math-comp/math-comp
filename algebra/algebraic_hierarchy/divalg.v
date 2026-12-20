@@ -334,13 +334,19 @@ HB.export FieldExports.
 
 (* Sub structures *)
 
+HB.mixin Record isSubUnitSemiRing (R : unitSemiRingType)
+    (S : pred R) U & SubNzSemiRing R S U & UnitSemiRing U := {
+  val_unit : forall (x : U), (x \is a unit) = (val x \is a unit);
+  val_inv : {morph (val : U -> R) : x / x^-1};
+}.
+
 #[short(type="subUnitSemiRingType")]
-HB.structure Definition SubUnitSemiRing (R : nzSemiRingType) (S : pred R) :=
-  {U of SubNzSemiRing R S U & UnitSemiRing U}.
+HB.structure Definition SubUnitSemiRing (R : unitSemiRingType) (S : pred R) :=
+  {U of SubNzSemiRing R S U & UnitSemiRing U & isSubUnitSemiRing R S U}.
 
 #[short(type="subUnitRingType")]
-HB.structure Definition SubUnitRing (R : nzRingType) (S : pred R) :=
-  {U of SubNzRing R S U & UnitRing U}.
+HB.structure Definition SubUnitRing (R : unitRingType) (S : pred R) :=
+  {U of SubUnitSemiRing R S U & UnitRing U}.
 
 #[short(type="subComUnitSemiRingType")]
 HB.structure Definition SubComUnitSemiRing
@@ -354,11 +360,11 @@ HB.structure Definition SubComUnitRing (R : comUnitRingType) (S : pred R) :=
 #[short(type="subSemiIdomainType")]
 HB.structure Definition SubSemiIntegralDomain
   (R : semiIdomainType) (S : pred R) :=
-  {U of SubComNzSemiRing R S U & SemiIntegralDomain U}.
+  {U of SubComUnitSemiRing R S U & SemiIntegralDomain U}.
 
 #[short(type="subIdomainType")]
 HB.structure Definition SubIntegralDomain (R : idomainType) (S : pred R) :=
-  {U of SubComNzRing R S U & IntegralDomain U}.
+  {U of SubComUnitRing R S U & IntegralDomain U}.
 
 #[short(type="subSemiFieldType")]
 HB.structure Definition SubSemiField (F : semiFieldType) (S : pred F) :=
@@ -1488,6 +1494,8 @@ by move=> x /[!inE] xNU; apply: val_inj; rewrite SubK invr_out.
 Qed.
 HB.instance Definition _ := NzSemiRing_hasMulInverse.Build U
   mulVr divrr unitrP invr_out.
+HB.instance Definition _ :=
+  isSubUnitSemiRing.Build R S U (fun=> erefl) (fun=> SubK _ _).
 HB.end.
 
 HB.factory Record SubChoice_isSubUnitSemiRing (R : unitSemiRingType) S U
