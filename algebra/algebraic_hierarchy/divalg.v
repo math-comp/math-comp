@@ -231,42 +231,6 @@ Bind Scope ring_scope with ComUnitRing.sort.
 End ComUnitRingExports.
 HB.export ComUnitRingExports.
 
-#[short(type="unitSemiAlgType")]
-HB.structure Definition UnitSemiAlgebra R :=
-  {V of NzSemiRing_hasMulInverse V & NzSemiAlgebra R V}.
-
-Module UnitSemiAlgebraExports.
-Bind Scope ring_scope with UnitSemiAlgebra.sort.
-End UnitSemiAlgebraExports.
-HB.export UnitSemiAlgebraExports.
-
-#[short(type="unitAlgType")]
-HB.structure Definition UnitAlgebra R :=
-  {V of NzSemiRing_hasMulInverse V & NzAlgebra R V}.
-
-Module UnitAlgebraExports.
-Bind Scope ring_scope with UnitAlgebra.sort.
-End UnitAlgebraExports.
-HB.export UnitAlgebraExports.
-
-#[short(type="comUnitSemiAlgType")]
-HB.structure Definition ComUnitSemiAlgebra R :=
-  {V of NzSemiRing_hasMulInverse V & ComNzSemiAlgebra R V}.
-
-Module ComUnitSemiAlgebraExports.
-Bind Scope ring_scope with ComUnitSemiAlgebra.sort.
-End ComUnitSemiAlgebraExports.
-HB.export ComUnitSemiAlgebraExports.
-
-#[short(type="comUnitAlgType")]
-HB.structure Definition ComUnitAlgebra R :=
-  {V of NzSemiRing_hasMulInverse V & ComNzAlgebra R V}.
-
-Module ComUnitAlgebraExports.
-Bind Scope ring_scope with ComUnitAlgebra.sort.
-End ComUnitAlgebraExports.
-HB.export ComUnitAlgebraExports.
-
 Definition integral_domain_axiom (R : semiRingType) :=
   forall x y : R, x * y = 0 -> (x == 0) || (y == 0).
 
@@ -332,6 +296,42 @@ Bind Scope ring_scope with Field.sort.
 End FieldExports.
 HB.export FieldExports.
 
+#[short(type="unitSemiAlgType")]
+HB.structure Definition UnitSemiAlgebra R :=
+  {V of NzSemiRing_hasMulInverse V & NzSemiAlgebra R V}.
+
+Module UnitSemiAlgebraExports.
+Bind Scope ring_scope with UnitSemiAlgebra.sort.
+End UnitSemiAlgebraExports.
+HB.export UnitSemiAlgebraExports.
+
+#[short(type="unitAlgType")]
+HB.structure Definition UnitAlgebra R :=
+  {V of NzSemiRing_hasMulInverse V & NzAlgebra R V}.
+
+Module UnitAlgebraExports.
+Bind Scope ring_scope with UnitAlgebra.sort.
+End UnitAlgebraExports.
+HB.export UnitAlgebraExports.
+
+#[short(type="comUnitSemiAlgType")]
+HB.structure Definition ComUnitSemiAlgebra R :=
+  {V of NzSemiRing_hasMulInverse V & ComNzSemiAlgebra R V}.
+
+Module ComUnitSemiAlgebraExports.
+Bind Scope ring_scope with ComUnitSemiAlgebra.sort.
+End ComUnitSemiAlgebraExports.
+HB.export ComUnitSemiAlgebraExports.
+
+#[short(type="comUnitAlgType")]
+HB.structure Definition ComUnitAlgebra R :=
+  {V of NzSemiRing_hasMulInverse V & ComNzAlgebra R V}.
+
+Module ComUnitAlgebraExports.
+Bind Scope ring_scope with ComUnitAlgebra.sort.
+End ComUnitAlgebraExports.
+HB.export ComUnitAlgebraExports.
+
 (* Sub structures *)
 
 HB.mixin Record isSubUnitSemiRing (R : unitSemiRingType)
@@ -350,11 +350,11 @@ HB.structure Definition SubUnitRing (R : unitRingType) (S : pred R) :=
 
 #[short(type="subComUnitSemiRingType")]
 HB.structure Definition SubComUnitSemiRing
-  (R : comUnitSemiRingType) (S : pred R) :=
+  (R : unitSemiRingType) (S : pred R) :=
   {U of SubComNzSemiRing R S U & SubUnitSemiRing R S U}.
 
 #[short(type="subComUnitRingType")]
-HB.structure Definition SubComUnitRing (R : comUnitRingType) (S : pred R) :=
+HB.structure Definition SubComUnitRing (R : unitRingType) (S : pred R) :=
   {U of SubComNzRing R S U & SubUnitRing R S U}.
 
 #[short(type="subSemiIdomainType")]
@@ -373,6 +373,26 @@ HB.structure Definition SubSemiField (F : semiFieldType) (S : pred F) :=
 #[short(type="subFieldType")]
 HB.structure Definition SubField (F : fieldType) (S : pred F) :=
   {U of SubIntegralDomain F S U & Field U}.
+
+#[short(type="subUnitSemiAlgType")]
+HB.structure Definition SubUnitSemiAlgebra
+    (R : nzSemiRingType) (V : unitSemiAlgType R) (S : pred V) :=
+  {W of @SubNzSemiAlgebra R V S W & SubUnitSemiRing V S W}.
+
+#[short(type="subUnitAlgType")]
+HB.structure Definition SubUnitAlgebra
+    (R : nzRingType) (V : unitAlgType R) S :=
+  {W of @SubUnitSemiAlgebra R V S W & UnitAlgebra R W}.
+
+#[short(type="subComUnitSemiAlgType")]
+HB.structure Definition SubComUnitSemiAlgebra
+    (R : nzSemiRingType) (V : unitSemiAlgType R) (S : pred V) :=
+  {W of @SubUnitSemiAlgebra R V S W & @SubComSemiAlgebra R V S W}.
+
+#[short(type="subComUnitAlgType")]
+HB.structure Definition SubComUnitAlgebra
+    (R : nzRingType) (V : unitAlgType R) (S : pred V) :=
+  {W of @SubUnitAlgebra R V S W & @SubComAlgebra R V S W}.
 
 (**********)
 (* THEORY *)
