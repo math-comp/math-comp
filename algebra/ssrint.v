@@ -518,7 +518,7 @@ End intOrderedTheory.
 Bind Scope ring_scope with int.
 
 (* definition of intmul *)
-Definition intmul (R : zmodType) (x : R) (n : int) :=
+Definition intmul (R : baseZmodType) (x : R) (n : int) :=
   match n with
     | Posz n => (x *+ n)%R
     | Negz n => (x *- (n.+1))%R
@@ -531,7 +531,7 @@ Notation intr := ( *~%R 1).
 
 Notation "n %:~R" := (1 *~ n)%R : ring_scope.
 
-Lemma pmulrn (R : zmodType) (x : R) (n : nat) : x *+ n = x *~ n%:Z.
+Lemma pmulrn (R : baseZmodType) (x : R) (n : nat) : x *+ n = x *~ n%:Z.
 Proof. by []. Qed.
 
 Lemma nmulrn (R : zmodType) (x : R) (n : nat) : x *- n = x *~ - n%:Z.
