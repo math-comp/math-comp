@@ -122,32 +122,32 @@ Reserved Notation "x <=^sp y" (at level 70, y at next level).
 Reserved Notation "x >=^sp y" (at level 70, y at next level).
 Reserved Notation "x <^sp y" (at level 70, y at next level).
 Reserved Notation "x >^sp y" (at level 70, y at next level).
-Reserved Notation "x <=^sp y :> T" (at level 70, y at next level).
-Reserved Notation "x >=^sp y :> T" (at level 70, y at next level).
-Reserved Notation "x <^sp y :> T" (at level 70, y at next level).
-Reserved Notation "x >^sp y :> T" (at level 70, y at next level).
+Reserved Notation "x <=^sp y :> T".
+Reserved Notation "x >=^sp y :> T".
+Reserved Notation "x <^sp y :> T".
+Reserved Notation "x >^sp y :> T".
 Reserved Notation "<=^sp y" (at level 35).
 Reserved Notation ">=^sp y" (at level 35).
 Reserved Notation "<^sp y" (at level 35).
 Reserved Notation ">^sp y" (at level 35).
-Reserved Notation "<=^sp y :> T" (at level 35, y at next level).
-Reserved Notation ">=^sp y :> T" (at level 35, y at next level).
-Reserved Notation "<^sp y :> T" (at level 35, y at next level).
-Reserved Notation ">^sp y :> T" (at level 35, y at next level).
+Reserved Notation "<=^sp y :> T".
+Reserved Notation ">=^sp y :> T".
+Reserved Notation "<^sp y :> T".
+Reserved Notation ">^sp y :> T".
 Reserved Notation "x >=<^sp y" (at level 70, no associativity).
 Reserved Notation ">=<^sp x" (at level 35).
-Reserved Notation ">=<^sp y :> T" (at level 35, y at next level).
+Reserved Notation ">=<^sp y :> T".
 Reserved Notation "x ><^sp y" (at level 70, no associativity).
 Reserved Notation "><^sp x" (at level 35).
-Reserved Notation "><^sp y :> T" (at level 35, y at next level).
+Reserved Notation "><^sp y :> T".
 
-Reserved Notation "x <=^sp y <=^sp z" (at level 70, y, z at next level).
-Reserved Notation "x <^sp y <=^sp z" (at level 70, y, z at next level).
-Reserved Notation "x <=^sp y <^sp z" (at level 70, y, z at next level).
-Reserved Notation "x <^sp y <^sp z" (at level 70, y, z at next level).
-Reserved Notation "x <=^sp y ?= 'iff' c" (at level 70, y, c at next level,
+Reserved Notation "x <=^sp y <=^sp z" (z at next level).
+Reserved Notation "x <^sp y <=^sp z" (z at next level).
+Reserved Notation "x <=^sp y <^sp z" (z at next level).
+Reserved Notation "x <^sp y <^sp z" (z at next level).
+Reserved Notation "x <=^sp y ?= 'iff' c" (c at next level,
   format "x '[hv'  <=^sp  y '/'  ?=  'iff'  c ']'").
-Reserved Notation "x <=^sp y ?= 'iff' c :> T" (at level 70, y, c at next level,
+Reserved Notation "x <=^sp y ?= 'iff' c :> T" (c at next level,
   format "x '[hv'  <=^sp  y '/'  ?=  'iff'  c  :> T ']'").
 
 Reserved Notation "\bot^sp".
