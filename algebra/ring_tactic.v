@@ -1236,7 +1236,7 @@ Inductive RExpr : semiRingType -> Type :=
   | RnatMul : RExpr nat -> RExpr nat -> RExpr nat
   (* exponentiation *)
   | RExpn R : RExpr R -> large_nat -> RExpr R (* x ^+ n *)
-  | RExpPosz (R : unitRingType) : RExpr R -> large_nat -> RExpr R (* x ^ Posz n *)
+  | RExpPosz (R : unitSemiRingType) : RExpr R -> large_nat -> RExpr R (* x ^ Posz n *)
   | RExpNegz F : RExpr F -> large_nat -> RExpr F (* x ^ Negz n *)
   | RnatExpn : RExpr nat -> large_nat -> RExpr nat (* expn n m *)
   (* multiplicative inverse: x^-1 *)
@@ -1679,7 +1679,7 @@ pred mc-canonical-int-zmodule o:constant.
 pred mc-canonical-int-semiring o:constant.
 pred mc-canonical-int-ring o:constant.
 pred mc-canonical-int-comring o:constant.
-pred mc-canonical-int-unitring o:constant.
+pred mc-canonical-int-unitsemiring o:constant.
 pred mc-coercion o:string o:term.
 %*)}}.
 

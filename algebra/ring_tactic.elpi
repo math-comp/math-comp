@@ -105,7 +105,7 @@ mc-canonical-init Scope DbName :- std.do! [
   register-instance Scope DbName
     {{:gref GRing.ComRing.sort }} {{:gref int }} mc-canonical-int-comring,
   register-instance Scope DbName
-    {{:gref GRing.UnitRing.sort }} {{:gref int }} mc-canonical-int-unitring ].
+    {{:gref GRing.UnitSemiRing.sort }} {{:gref int }} mc-canonical-int-unitsemiring ].
 
 pred register-coercion i:scope, i:id, i:string, i:term, i:term.
 register-coercion Scope DbName Id Cst From :- std.do! [
@@ -135,7 +135,7 @@ mc-coercion-init Scope DbName :- std.do! [
   register-coercion Scope DbName "exp"
     {{ @GRing.exp }} {{ semiRingType }},
   register-coercion Scope DbName "inv"
-    {{ @GRing.inv }} {{ unitRingType }},
+    {{ @GRing.inv }} {{ unitSemiRingType }},
   register-coercion Scope DbName "natmul"
     {{ @GRing.natmul }} {{ nmodType }},
   std.assert-ok! (coq.typecheck {{ @GRing.Additive.sort lp:AdditiveDom lp:AdditiveIm }} _) "lra: constant not found GRing.additive",
@@ -171,9 +171,9 @@ pred target-semiring o:term.
 % instance [U]. This predicate fails when the target is only a semiring.
 pred target-zmodule o:term.
 
-% [target-unitring R] asserts that the target carrier type has the unit ring
+% [target-unitsemiring R] asserts that the target carrier type has the unit semi ring
 % instance [R].
-pred target-unitring o:term.
+pred target-unitsemiring o:term.
 
 % [field-mode] succeeds if the target is a field equation (field tactic)
 % or real field linear problem (lra).
@@ -202,7 +202,7 @@ type rmorphism
   option term ->    % zmodType
   term ->           % semiRingType
   option term ->    % ringType
-  option term ->    % unitRingType
+  option term ->    % unitSemiRingType
   option term ->    % fieldType
   (term -> term) -> % ring morphism
   rmorphism.
@@ -234,7 +234,7 @@ rmorphism->ring rmorphism-int (global (const R)) :- !, mc-canonical-int-ring R.
 pred rmorphism->uring i:rmorphism, o:term.
 rmorphism->uring (rmorphism _ _ _ _ (some UR) _ _) UR :- !.
 rmorphism->uring rmorphism-int (global (const R)) :- !,
-  mc-canonical-int-unitring R.
+  mc-canonical-int-unitsemiring R.
 
 pred rmorphism->field i:rmorphism, o:term.
 rmorphism->field (rmorphism _ _ _ _ _ (some F) _) F :- !.
@@ -334,7 +334,7 @@ z-const In S {{ large_nat_N lp:Out }} Out :- !,
 
 pred cond-inv i:bool, i:term, o:term.
 cond-inv tt In {{ @GRing.inv lp:TUR lp:In }} :- push-inv, field-mode, !,
-  target-unitring TUR.
+  target-unitsemiring TUR.
 cond-inv _ In In :- !.
 
 % [quote.noinv Inv] fails when [push-inv] and [Inv], succeeds otherwise
@@ -532,7 +532,7 @@ ring.rmorphism.aux SR Morph (rmorphism U V' SR R' UR' F' Morph) :- !,
   if (target-zmodule _, coq.unify-eq Sort {{ GRing.Ring.sort lp:R }} ok,
       coq.unify-eq Sort {{ GRing.Zmodule.sort lp:V }} ok)
      (V' = some V, R' = some R,
-      if (coq.unify-eq Sort {{ GRing.UnitRing.sort lp:UR }} ok)
+      if (coq.unify-eq Sort {{ GRing.UnitSemiRing.sort lp:UR }} ok)
          (UR' = some UR,
           if (field-mode, coq.unify-eq Sort {{ GRing.Field.sort lp:F }} ok)
              (F' = some F) (F' = none))
@@ -688,7 +688,7 @@ mk-ring-morphism Ty (rmorphism U V' SR R' UR' none (x\ x)) Lem CR Env :- !,
       coq.unify-eq Ty {{ GRing.Ring.sort lp:R }} ok)
      % if the target is a ring
      (V' = some V, R' = some R,
-      if (coq.unify-eq Ty {{ GRing.UnitRing.sort lp:UR }} ok)
+      if (coq.unify-eq Ty {{ GRing.UnitSemiRing.sort lp:UR }} ok)
          (UR' = some UR) (UR' = none),
       Lem = {{ ring_correct }},
       std.assert-ok! (coq.unify-eq Ty {{ GRing.ComRing.sort lp:CR }})

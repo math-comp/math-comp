@@ -15,8 +15,8 @@ mk-field-morphism
                    "Cannot find a declared semiRingType",
     std.assert-ok! (coq.unify-eq Ty {{ GRing.Ring.sort lp:R }})
                    "Cannot find a declared ringType",
-    std.assert-ok! (coq.unify-eq Ty {{ GRing.UnitRing.sort lp:UR }})
-                   "Cannot find a declared unitRingType",
+    std.assert-ok! (coq.unify-eq Ty {{ GRing.UnitSemiRing.sort lp:UR }})
+                   "Cannot find a declared unitSemiRingType",
     std.assert-ok! (coq.unify-eq Ty {{ GRing.Field.sort lp:F }})
                    "Cannot find a declared fieldType",
     (coq.unify-eq Ty {{ Num.NumField.sort lp:Field }} ok,
